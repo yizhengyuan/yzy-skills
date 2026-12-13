@@ -1,0 +1,14 @@
+{
+  "mode": "onepager",
+  "title": "2026 Q3 研发协作提速一页纸总结",
+  "subtitle": "需求评审、自动化测试与发布值班三项改造季度复盘",
+  "meta_items": [
+    "周期：2026 年第三季度",
+    "范围：产品与研发中心",
+    "版本：公开示例 V1.0"
+  ],
+  "summary_label": "一句话核心结论",
+  "date": "2026-10-15",
+  "page_margin": "13.5mm 13mm 12.5mm 13mm",
+  "extra_css": ".op-header { margin-bottom: 10.5pt; } .op-summary { margin-bottom: 10.5pt; } body.mode-onepager h2 { margin-top: 11pt; }"
+}

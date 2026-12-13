@@ -1,0 +1,16 @@
+{
+  "mode": "report",
+  "title": "跨团队协作流程升级 · 行动方案与答疑",
+  "running_title": "跨团队协作流程升级方案",
+  "cover_title_html": "跨团队协作流程升级<br>行动方案与执行指引",
+  "subtitle": "围绕需求对齐、自动化质量门禁与灰度发布的季度推进安排",
+  "date": "2026-10-15",
+  "cover_meta": [
+    ["适用范围", "产品、研发与测试团队<br>项目评审与同步参阅"],
+    ["核心目标", "缩短需求交付周期<br>降低线上发布故障率"],
+    ["版本与日期", "公开示例 V1.0<br>2026-10-15"]
+  ],
+  "page_start_h2": ["四项核心推进原则"],
+  "consensus_card_height": "auto",
+  "extra_css": ".consensus-grid { margin-top: 16pt; margin-bottom: 24pt; row-gap: 20pt; } .consensus-card { min-height: 185pt; padding: 17pt 15pt; }"
+}

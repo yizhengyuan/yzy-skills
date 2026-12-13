@@ -1,14 +1,93 @@
 # yzy-skills
 
-由 `yizhengyuan` 维护的可复用 Codex Skills，主要面向中文用户。
+由 `yizhengyuan` 维护的可复用 AI Agent Skills 集合（兼容 Codex、Claude Code、Antigravity、Cursor 等），主要面向中文工作场景。
 
-## 可用技能
+## 可用技能一览
 
-| Skill | 用途 |
-| --- | --- |
-| [`web-dev-spec`](./web-dev-spec/) | 一套可预览、可验证、可回滚的网站开发与发布规范。 |
+| Skill | 一句话说明 | 常用触发暗号 |
+| :--- | :--- | :--- |
+| [**`red-editorial-pdf`**](./red-editorial-pdf/) | 暖羊皮纸 · 朱红赤橙大字刊物风 A4 PDF 排版与质检（支持**严格单页一页纸总结 + 200 DPI PNG** 与 **多页正式刊物报告**）。 | `一页纸` / `一页纸总结` / `一页纸输出`<br>`按规格输出` / `刊物风 PDF` |
+| [**`web-dev-spec`**](./web-dev-spec/) | 一套可预览、可验证、可回滚的网站开发与发布规范。 | `使用 $web-dev-spec ...` |
 
-## 关于 `web-dev-spec`
+---
+
+## 一、`red-editorial-pdf`（一页纸总结 & 刊物风 PDF）
+
+### 它是干什么的？
+
+`red-editorial-pdf` 专门解决日常工作里「聊完一堆事、写完长文档，但发给同事或领导看太乱、不聚焦」的问题。它能把你的会议记录、复盘结论、方案评审或工作指引，一键排版成**暖羊皮纸底色 + 朱红赤橙配色 + 全篇 ≥ 12pt 大字**的印刷级 A4 PDF，并且：
+
+- **一页纸模式**：严格压缩并精排到 **1 页 A4 PDF**，同时导出 **200 DPI 高清 PNG**，在微信群、飞书群里点开就能清晰直读。
+- **多页刊物模式**：自动生成「封面 + 无页码大字目录」合一首页、自动编号章节、2×2 等高共识卡、带列宽控制的 `P0`/`P1`/`P2` 优先级表、卡片式 FAQ 和真点比例矢量流程图（SVG）。
+- **自带 6 项硬质检**：脚本自动检查未解析 `**`、全篇最小字号是否低于 `12pt`、一页纸是否溢出或页底截断、四边留白是否对称，并要求 AI 逐页看图复核后再交付。
+
+#### 效果预览
+
+| 一页纸总结（`--mode onepager` · 200 DPI PNG） | 多页报告首页（封面 + 无页码目录） | 多页报告正文（表格 + 矢量流程图） |
+| :---: | :---: | :---: |
+| ![One-Pager Preview](./red-editorial-pdf/docs/images/preview_onepager.png) | ![Report Cover Preview](./red-editorial-pdf/docs/images/preview_report_p1.png) | ![Report Body Preview](./red-editorial-pdf/docs/images/preview_report_p2.png) |
+
+### 平时可以对它使用什么「暗号」？
+
+装好之后，平时跟 AI 聊天**直接喊暗号**就能激活对应模式，不用反复解释排版要求：
+
+| 暗号（直接发给 AI） | 对应模式 | 会给你输出什么 | 适合什么场景 |
+| :--- | :--- | :--- | :--- |
+| **`一页纸`**<br>**`一页纸总结`**<br>**`一页纸输出`**<br>**`整理成一页纸`** | 一页纸模式<br>（`--mode onepager`） | **严格 1 页 A4 PDF + 200 DPI 高清 PNG 双件套**<br>（无封面、无页脚；顶部核心结论 + 指标卡 + 2×2 要点卡 / 行动表 + 底部收尾节奏，自动校验四边留白对称） | 会议结束立刻发一页纸同步；方案评审结论一图看懂；发微信/飞书群直接看大图。 |
+| **`按规格输出`**<br>**`刊物风 PDF`**<br>**`多页刊物输出`** | 多页刊物模式<br>（`--mode report`） | **多页正式 A4 PDF**<br>（封面目录合为第 1 页；第 2 页起自动编号章并与目录逐字一致，支持矢量图、FAQ 卡片与收尾口诀） | 正式汇报材料、完整行动方案、多章节会议纪要、需要打印或归档的正式文档。 |
+
+#### 平时高频用法示范（直接复制改几个字就能用）
+
+1. **讨论完立刻收口成一页纸**：
+   ```text
+   把我们刚才讨论定下来的结论，整理成一页纸。
+   ```
+2. **丢长材料让它浓缩**：
+   ```text
+   把这份会议纪要 / 这篇文档一页纸输出，保留核心数据和下周 3 个行动项。
+   ```
+3. **要求忠实沿用你的原话（不让 AI 瞎改写）**：
+   ```text
+   直接沿用我上面这几段确认过的原话做一页纸，不要重新组织语言，也不要夹带无关事项。
+   ```
+4. **看图后微调版式**：
+   ```text
+   这一版底部还有点空，把上半区间距放舒展一点重出，确保上下留白对称。
+   ```
+5. **输出多页正式刊物文档**：
+   ```text
+   把这份方案按规格输出成多页刊物风 PDF，把里面的协作流程画成矢量图。
+   ```
+6. **在 Codex / Claude Code 中显式点名调用**：
+   ```text
+   使用 $red-editorial-pdf 把上面的季度复盘整理成一页纸总结。
+   ```
+
+### `red-editorial-pdf` 环境准备（仅首次需要）
+
+1. **安装 WeasyPrint 系统依赖与 `uv`**：
+   - **macOS (Homebrew)**：
+     ```bash
+     brew install pango cairo gdk-pixbuf libffi uv
+     ```
+   - **Ubuntu / Debian**：
+     ```bash
+     sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 libffi-dev
+     ```
+   - **Windows**：参考 [WeasyPrint Windows 安装文档](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#windows) 安装 MSYS2 Pango 运行库。
+
+2. **拉取免费商用开源字体（推荐，可选）**：
+   本仓库不包含专有字体二进制文件。进入 `red-editorial-pdf` 目录运行一次以下脚本，即可下载 **SIL OFL 1.1** 开源免费商用字体 **霞鹜文楷（LXGW WenKai）** 与 **JetBrains Mono**：
+   ```bash
+   python3 red-editorial-pdf/scripts/setup_fonts.py
+   ```
+   如果不执行此步，脚本也会自动使用系统已安装的思源宋体 / 宋体正常渲染。
+
+3. **更多命令行参数与模板细节**：见 [`red-editorial-pdf/README.md`](./red-editorial-pdf/README.md) 与 [`red-editorial-pdf/SKILL.md`](./red-editorial-pdf/SKILL.md)。
+
+---
+
+## 二、`web-dev-spec`（网站开发与安全发布规范）
 
 `web-dev-spec` 是一套“从修改代码，到你能在最终网页看到结果”的网站开发与发布规范。
 
@@ -32,167 +111,66 @@
 
 ### 它会做什么
 
-#### 1. 开始前检查
+1. **开始前检查**：检查项目文档、当前分支与 Git 状态、页面真实源码映射、线上版本与部署服务，防止覆盖线上已有改动。
+2. **小批量开发**：每次聚焦一个清晰、可验证的目标（如替换 Logo、恢复按钮、修复移动端布局），避免夹带无关重构。
+3. **本地质量检查**：运行针对性测试、Lint、类型检查、生产构建与 Git 差异检查，区分历史问题与本次引入问题。
+4. **视觉检查**：核查桌面端与移动端页面、图片字体、按钮跳转、溢出裁切及加载/错误/空状态，不虚假宣称通过。
+5. **安全发布**：从明确版本构建、先备份线上版本、不覆盖数据库/密钥/用户上传文件、不随意重启无关服务。
+6. **线上验收**：校验 HTTP 200、JS/CSS/静态资源、主要跳转、API 健康检查与回滚版本就位后才报告已上线。
 
-在修改代码前，它会检查：
-
-- 项目的 `AGENTS.md` 和开发文档
-- 当前分支和 Git 状态
-- 是否存在未提交改动
-- 页面真正对应哪些源码
-- 当前线上版本是否比发布分支更新
-- 服务器、部署目录和运行服务是什么
-
-这能防止再次发生“线上已经有下载按钮，但发布分支没有，重新构建后按钮消失”的情况。
-
-#### 2. 小批量开发
-
-每次尽量只完成一个清晰、可验证的目标，例如：
-
-- 替换 Logo
-- 恢复下载按钮
-- 修复移动端布局
-- 新增一个页面
-- 修复图片加载失败
-
-避免在同一次发布中夹带大量无关重构。
-
-#### 3. 本地质量检查
-
-根据项目情况运行：
-
-- 针对性测试
-- Lint
-- TypeScript 类型检查
-- 生产构建
-- Git 差异检查
-
-如果项目原本就存在测试失败，它会区分“原有问题”和“本次修改引入的问题”。
-
-#### 4. 视觉检查
-
-涉及页面外观时，至少检查：
-
-- 桌面端页面
-- 移动端或窄屏页面
-- Logo、图片和字体
-- favicon
-- 按钮和跳转
-- 裁切、溢出和响应式布局
-- 加载、错误和空状态
-
-不能真正看到页面时，不会虚假宣称“视觉检查通过”。
-
-#### 5. 安全发布
-
-发布时要求：
-
-- 从明确的源码版本构建
-- 发布前备份当前线上版本
-- 先上传到临时目录
-- 使用项目正常的部署方式激活
-- 不覆盖数据库、密钥、用户上传文件或服务器配置
-- 不随意重启无关服务
-
-#### 6. 线上验收
-
-发布完成后继续检查：
-
-- 正式网址是否返回 200
-- 新的 JavaScript 和 CSS 是否加载
-- 图片、Logo 和 favicon 是否正确
-- 主要按钮跳转是否有效
-- API 和健康检查是否正常
-- 运行服务是否仍为 `online`
-- 线上资源是否与本地构建一致
-- 上一个版本是否仍可回滚
-
-只有这些检查完成后，才会报告“已上线”。
-
-### 风险分级
-
-它会根据改动类型调整验证力度：
-
-- **低风险**：文字、颜色、间距、Logo 等，重点检查构建、桌面端、移动端和线上资源。
-- **中风险**：路由、表单、登录界面、共享组件，需要增加交互和完整路径测试。
-- **高风险**：支付、权限、数据库迁移、删除操作等，需要明确生产授权、分阶段发布和完整回滚方案。
-
-### 最终汇报格式
-
-使用这个 Skill 后，最终交付通常会包含：
-
-```text
-结果：完成了什么
-网址：在哪里查看
-验证：运行了哪些检查
-版本：对应哪个 Git 提交
-回滚：上一个版本在哪里
-阻塞：是否存在外部问题
-```
-
-### 它不会擅自做什么
-
-- 不会因为修改了代码就默认有权发布生产环境。
-- 不会为了清理工作区而删除用户的未提交改动。
-- 不会只看到 HTTP 200 就认为页面内容正确。
-- 不会从未知的脏工作区直接构建正式版本。
-- 不会把数据库、密钥和服务器配置当作普通静态文件覆盖。
-
-### 如何使用
-
-在今后的项目中可以直接说：
-
-```text
-使用 $web-dev-spec 修改这个网站的首页。
-```
-
-或者更具体一些：
+### 如何使用 `web-dev-spec`
 
 ```text
 使用 $web-dev-spec 修复移动端导航，完成后发布预览，
 检查桌面端和移动端，并提供最终网址和回滚信息。
 ```
 
-简单来说，它把我们共同形成的协作习惯，变成了一套可重复执行、可验证、可回滚的网站交付流程。
+详细发布清单见 [`web-dev-spec/SKILL.md`](./web-dev-spec/SKILL.md) 与 [`web-dev-spec/references/release-checklist.md`](./web-dev-spec/references/release-checklist.md)。
 
-## 安装方法
+---
 
-### macOS 或 Linux
+## 安装与更新方法
 
-```bash
-git clone https://github.com/yizhengyuan/yzy-skills.git ~/.codex/skills/yzy-skills
-```
-
-### Windows PowerShell
-
-```powershell
-git clone https://github.com/yizhengyuan/yzy-skills.git "$HOME\.codex\skills\yzy-skills"
-```
-
-安装完成后，请新建一个 Codex 任务，然后通过 Skill 名称调用：
-
-```text
-使用 $web-dev-spec 修改这个网站，发布可查看的页面，验证最终网址，并提供回滚信息。
-```
-
-## 更新方法
-
-macOS 或 Linux：
+### 方式一：通过 Skills CLI 一键安装（推荐，支持多种 AI Agent）
 
 ```bash
+# 安装整个仓库（可交互勾选要装的 skill）
+npx skills add yizhengyuan/yzy-skills
+
+# 或仅安装「一页纸总结 / 刊物风 PDF」skill
+npx skills add yizhengyuan/yzy-skills --skill red-editorial-pdf
+```
+
+### 方式二：按客户端目录手动 `git clone`
+
+- **通用 Agent 目录（Antigravity / Claude Code / OpenCode 等，macOS & Linux）**：
+  ```bash
+  git clone https://github.com/yizhengyuan/yzy-skills.git /tmp/yzy-skills
+  cp -R /tmp/yzy-skills/red-editorial-pdf ~/.agents/skills/red-editorial-pdf
+  ```
+- **Codex（macOS 或 Linux）**：
+  ```bash
+  git clone https://github.com/yizhengyuan/yzy-skills.git ~/.codex/skills/yzy-skills
+  ```
+- **Codex（Windows PowerShell）**：
+  ```powershell
+  git clone https://github.com/yizhengyuan/yzy-skills.git "$HOME\.codex\skills\yzy-skills"
+  ```
+
+### 更新方法
+
+```bash
+# 若使用 git clone 安装：
 git -C ~/.codex/skills/yzy-skills pull
 ```
 
-Windows PowerShell：
+---
 
-```powershell
-git -C "$HOME\.codex\skills\yzy-skills" pull
-```
+## 安全与隐私说明
 
-## 安全说明
+本仓库不包含任何个人隐私信息、真实业务敏感案例、账号凭证、服务器密码、API Token 或专有字体二进制文件。所有示例均为通用虚拟案例，使用者需通过自己的运行环境提供具体业务内容与操作授权。
 
-本仓库不包含任何账号凭证、服务器密码、API Token 或特定项目的部署密钥。使用者需要通过自己的项目和运行环境提供部署配置与操作授权。
+## 开源许可证与致谢
 
-## 开源许可证
-
-本项目采用 [MIT License](./LICENSE)。
+- 本项目代码、模板与 Skill 规范采用 [MIT License](./LICENSE)。
+- `red-editorial-pdf` 的暖羊皮纸刊物排版理念受到开源项目 [Kami](https://github.com/tw93/kami) 启发，推荐搭配 SIL OFL 1.1 开源字体 [LXGW WenKai（霞鹜文楷）](https://github.com/lxgw/LxgwWenKai) 与 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 516 178" width="516" height="178">
+  <defs>
+    <pattern id="dotgrid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.8" fill="#e2d5ca" />
+    </pattern>
+  </defs>
+  <!-- Warm parchment canvas + subtle dot grid -->
+  <rect x="0.5" y="0.5" width="515" height="177" rx="6" fill="#f5f4ed" stroke="#eadfd4" stroke-width="1" />
+  <rect x="6" y="6" width="504" height="166" rx="4" fill="url(#dotgrid)" />
+
+  <!-- Top figure title -->
+  <text x="18" y="28" fill="#A63429" font-size="13" font-weight="500"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    图 1 · 跨角色协作三阶段提速路径
+  </text>
+  <line x1="18" y1="36" x2="498" y2="36" stroke="#eadfd4" stroke-width="1" />
+
+  <!-- Step 1 Card (Terracotta structure card) -->
+  <rect x="18" y="50" width="140" height="106" rx="6" fill="#faf9f5" stroke="#eadfd4" stroke-width="1" />
+  <rect x="18" y="50" width="140" height="24" rx="6" fill="#FDF1EA" />
+  <rect x="18" y="68" width="140" height="6" fill="#FDF1EA" />
+  <line x1="18" y1="74" x2="158" y2="74" stroke="#eadfd4" stroke-width="0.8" />
+  <text x="88" y="67" text-anchor="middle" fill="#D4652F" font-size="12.5" font-weight="500"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    阶段一 · 需求对齐
+  </text>
+  <text x="88" y="96" text-anchor="middle" fill="#141413" font-size="12.5" font-weight="500"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    会前 24h 发一页纸
+  </text>
+  <text x="88" y="118" text-anchor="middle" fill="#504e49" font-size="12"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    明确目标与不做项
+  </text>
+  <text x="88" y="138" text-anchor="middle" fill="#504e49" font-size="12"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    会议聚焦核心分歧
+  </text>
+
+  <!-- Hand-drawn arrow 1 -> 2 -->
+  <line x1="162" y1="103" x2="184" y2="103" stroke="#D4652F" stroke-width="2" />
+  <path d="M 178 97 L 186 103 L 178 109" fill="none" stroke="#D4652F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Step 2 Card (Focal center card - Vermilion) -->
+  <rect x="188" y="50" width="140" height="106" rx="6" fill="#faf9f5" stroke="#A63429" stroke-width="1.4" />
+  <rect x="188" y="50" width="140" height="24" rx="6" fill="#A63429" />
+  <rect x="188" y="68" width="140" height="6" fill="#A63429" />
+  <text x="258" y="67" text-anchor="middle" fill="#faf9f5" font-size="12.5" font-weight="500"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    阶段二 · 质量门禁
+  </text>
+  <text x="258" y="96" text-anchor="middle" fill="#141413" font-size="12.5" font-weight="500"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    合入即跑核心回归
+  </text>
+  <text x="258" y="118" text-anchor="middle" fill="#504e49" font-size="12"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    契约校验自动拦截
+  </text>
+  <text x="258" y="138" text-anchor="middle" fill="#504e49" font-size="12"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    缺陷前移降低返工
+  </text>
+
+  <!-- Hand-drawn arrow 2 -> 3 -->
+  <line x1="332" y1="103" x2="354" y2="103" stroke="#A63429" stroke-width="2" />
+  <path d="M 348 97 L 356 103 L 348 109" fill="none" stroke="#A63429" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Step 3 Card (Terracotta structure card) -->
+  <rect x="358" y="50" width="140" height="106" rx="6" fill="#faf9f5" stroke="#eadfd4" stroke-width="1" />
+  <rect x="358" y="50" width="140" height="24" rx="6" fill="#FDF1EA" />
+  <rect x="358" y="68" width="140" height="6" fill="#FDF1EA" />
+  <line x1="358" y1="74" x2="498" y2="74" stroke="#eadfd4" stroke-width="0.8" />
+  <text x="428" y="67" text-anchor="middle" fill="#D4652F" font-size="12.5" font-weight="500"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    阶段三 · 稳态发布
+  </text>
+  <text x="428" y="96" text-anchor="middle" fill="#141413" font-size="12.5" font-weight="500"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    5% → 30% → 100%
+  </text>
+  <text x="428" y="118" text-anchor="middle" fill="#504e49" font-size="12"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    异常告警自动提示
+  </text>
+  <text x="428" y="138" text-anchor="middle" fill="#504e49" font-size="12"
+        font-family='"LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif'>
+    三分钟内一键回滚
+  </text>
+</svg>
