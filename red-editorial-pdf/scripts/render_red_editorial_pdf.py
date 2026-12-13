@@ -1508,7 +1508,9 @@ def audit_pdf(
 
     if expect_tail:
         page1_text = doc[0].get_text("text") if len(doc) >= 1 else ""
-        if expect_tail not in page1_text:
+        norm_page = re.sub(r"\s+", "", page1_text)
+        norm_tail = re.sub(r"\s+", "", expect_tail)
+        if norm_tail not in norm_page:
             print(f"TAIL TEXT VIOLATION: expected snippet {expect_tail!r} not found on Page 1.")
             passed = False
         else:
