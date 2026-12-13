@@ -20,11 +20,11 @@
 - **多页刊物模式**：自动生成「封面 + 无页码大字目录」合一首页、自动编号章节、2×2 等高共识卡、带列宽控制的 `P0`/`P1`/`P2` 优先级表、卡片式 FAQ 和真点比例矢量流程图（SVG）。
 - **自带 6 项硬质检**：脚本自动检查未解析 `**`、全篇最小字号是否低于 `12pt`、一页纸是否溢出或页底截断、四边留白是否对称，并要求 AI 逐页看图复核后再交付。
 
-#### 效果预览
+#### 效果预览（一页纸总结 · `--mode onepager` · 200 DPI PNG）
 
-| 一页纸总结（`--mode onepager` · 200 DPI PNG） | 多页报告首页（封面 + 无页码目录） | 多页报告正文（表格 + 矢量流程图） |
-| :---: | :---: | :---: |
-| ![One-Pager Preview](./red-editorial-pdf/docs/images/preview_onepager.png) | ![Report Cover Preview](./red-editorial-pdf/docs/images/preview_report_p1.png) | ![Report Body Preview](./red-editorial-pdf/docs/images/preview_report_p2.png) |
+<p align="center">
+  <img src="./red-editorial-pdf/docs/images/preview_onepager.png" alt="一页纸总结效果预览" width="620" />
+</p>
 
 ---
 

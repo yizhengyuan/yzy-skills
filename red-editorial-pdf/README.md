@@ -6,11 +6,11 @@
 
 ---
 
-## 效果预览
+## 效果预览（一页纸总结 · `--mode onepager` · 200 DPI PNG）
 
-| 一页纸总结（`--mode onepager` · 单页 PDF + 200 DPI PNG） | 多页报告首页（封面 + 无页码大字目录） | 多页报告正文（表格 + 真点比例矢量图） |
-| :---: | :---: | :---: |
-| ![One-Pager Preview](./docs/images/preview_onepager.png) | ![Report Cover Preview](./docs/images/preview_report_p1.png) | ![Report Body Preview](./docs/images/preview_report_p2.png) |
+<p align="center">
+  <img src="./docs/images/preview_onepager.png" alt="一页纸总结效果预览" width="620" />
+</p>
 
 ---
 
