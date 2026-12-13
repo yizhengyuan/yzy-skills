@@ -1,4 +1,0 @@
-interface:
-  display_name: "Web Dev Spec"
-  short_description: "网站开发、预览部署、生产发布、线上验收与安全回滚的完整规范"
-  default_prompt: "使用 $web-dev-spec 完成这次网站修改，并在可用时发布预览、执行线上验收和提供回滚信息。"

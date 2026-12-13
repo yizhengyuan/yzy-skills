@@ -7,11 +7,10 @@
 | Skill | 一句话说明 | 常用触发暗号 |
 | :--- | :--- | :--- |
 | [**`red-editorial-pdf`**](./red-editorial-pdf/) | 暖羊皮纸 · 朱红赤橙大字刊物风 A4 PDF 排版与质检（支持**严格单页一页纸总结 + 200 DPI PNG** 与 **多页正式刊物报告**）。 | `一页纸` / `一页纸总结` / `一页纸输出`<br>`按规格输出` / `刊物风 PDF` |
-| [**`web-dev-spec`**](./web-dev-spec/) | 一套可预览、可验证、可回滚的网站开发与发布规范。 | `使用 $web-dev-spec ...` |
 
 ---
 
-## 一、`red-editorial-pdf`（一页纸总结 & 刊物风 PDF）
+## `red-editorial-pdf`（一页纸总结 & 刊物风 PDF）
 
 ### 它是干什么的？
 
@@ -26,6 +25,8 @@
 | 一页纸总结（`--mode onepager` · 200 DPI PNG） | 多页报告首页（封面 + 无页码目录） | 多页报告正文（表格 + 矢量流程图） |
 | :---: | :---: | :---: |
 | ![One-Pager Preview](./red-editorial-pdf/docs/images/preview_onepager.png) | ![Report Cover Preview](./red-editorial-pdf/docs/images/preview_report_p1.png) | ![Report Body Preview](./red-editorial-pdf/docs/images/preview_report_p2.png) |
+
+---
 
 ### 平时可以对它使用什么「暗号」？
 
@@ -63,7 +64,9 @@
    使用 $red-editorial-pdf 把上面的季度复盘整理成一页纸总结。
    ```
 
-### `red-editorial-pdf` 环境准备（仅首次需要）
+---
+
+### 环境准备（仅首次需要）
 
 1. **安装 WeasyPrint 系统依赖与 `uv`**：
    - **macOS (Homebrew)**：
@@ -77,7 +80,7 @@
    - **Windows**：参考 [WeasyPrint Windows 安装文档](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#windows) 安装 MSYS2 Pango 运行库。
 
 2. **拉取免费商用开源字体（推荐，可选）**：
-   本仓库不包含专有字体二进制文件。进入 `red-editorial-pdf` 目录运行一次以下脚本，即可下载 **SIL OFL 1.1** 开源免费商用字体 **霞鹜文楷（LXGW WenKai）** 与 **JetBrains Mono**：
+   本仓库不包含专有字体二进制文件。运行一次以下脚本即可下载 **SIL OFL 1.1** 开源免费商用字体 **霞鹜文楷（LXGW WenKai）** 与 **JetBrains Mono**：
    ```bash
    python3 red-editorial-pdf/scripts/setup_fonts.py
    ```
@@ -87,54 +90,12 @@
 
 ---
 
-## 二、`web-dev-spec`（网站开发与安全发布规范）
-
-`web-dev-spec` 是一套“从修改代码，到你能在最终网页看到结果”的网站开发与发布规范。
-
-它不负责规定网站必须长什么样，而是确保网站改动能够被完整地开发、验证、发布，并且出现问题时可以回滚。
-
-### 核心目标
-
-它要求一次网站开发交付形成完整闭环：
-
-```text
-检查现状
-→ 修改源码
-→ 测试与构建
-→ 桌面/移动端检查
-→ 发布预览或正式环境
-→ 验证最终网址
-→ 记录版本与回滚位置
-```
-
-重点不是“代码写完了”，而是“用户打开网址后，确实能看到并正常使用”。
-
-### 它会做什么
-
-1. **开始前检查**：检查项目文档、当前分支与 Git 状态、页面真实源码映射、线上版本与部署服务，防止覆盖线上已有改动。
-2. **小批量开发**：每次聚焦一个清晰、可验证的目标（如替换 Logo、恢复按钮、修复移动端布局），避免夹带无关重构。
-3. **本地质量检查**：运行针对性测试、Lint、类型检查、生产构建与 Git 差异检查，区分历史问题与本次引入问题。
-4. **视觉检查**：核查桌面端与移动端页面、图片字体、按钮跳转、溢出裁切及加载/错误/空状态，不虚假宣称通过。
-5. **安全发布**：从明确版本构建、先备份线上版本、不覆盖数据库/密钥/用户上传文件、不随意重启无关服务。
-6. **线上验收**：校验 HTTP 200、JS/CSS/静态资源、主要跳转、API 健康检查与回滚版本就位后才报告已上线。
-
-### 如何使用 `web-dev-spec`
-
-```text
-使用 $web-dev-spec 修复移动端导航，完成后发布预览，
-检查桌面端和移动端，并提供最终网址和回滚信息。
-```
-
-详细发布清单见 [`web-dev-spec/SKILL.md`](./web-dev-spec/SKILL.md) 与 [`web-dev-spec/references/release-checklist.md`](./web-dev-spec/references/release-checklist.md)。
-
----
-
 ## 安装与更新方法
 
 ### 方式一：通过 Skills CLI 一键安装（推荐，支持多种 AI Agent）
 
 ```bash
-# 安装整个仓库（可交互勾选要装的 skill）
+# 安装整个仓库
 npx skills add yizhengyuan/yzy-skills
 
 # 或仅安装「一页纸总结 / 刊物风 PDF」skill
