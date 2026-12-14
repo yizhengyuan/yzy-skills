@@ -902,6 +902,101 @@ def build_css(
 """
 
 
+_OPEN_BRACKETS = "（([【「『《{"
+_CLOSE_BRACKETS = "）)]】」』》}"
+_BRACKET_SKIP_TAGS = {"style", "script", "code", "pre", "sup", "title"}
+_BRACKET_BLOCK_TAGS = {
+    "p", "div", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6",
+    "header", "footer", "section", "article", "blockquote", "tr", "br",
+    "hr", "figcaption", "text", "tspan", "body", "html",
+}
+_NO_SPACE_AFTER_CLOSE = set(_CLOSE_BRACKETS + "，。、；：？！,.!?;:·—–-…/｜|")
+_NO_SPACE_BEFORE_OPEN = set(_OPEN_BRACKETS)
+_BRACKET_URL_RE = re.compile(r"https?://[^\s<>\"']+")
+_BRACKET_OPEN_RE = re.compile(rf"([^\s{re.escape(_OPEN_BRACKETS)}])([{re.escape(_OPEN_BRACKETS)}])")
+_BRACKET_CLOSE_RE = re.compile(
+    rf"([{re.escape(_CLOSE_BRACKETS)}])([^\s{re.escape(_CLOSE_BRACKETS)}，。、；：？！,.!?;:·—–\-…/｜|])"
+)
+
+
+def ensure_space_around_brackets(text: str) -> str:
+    """Ensure every opening/closing bracket has clean exterior spacing without corrupting URLs."""
+    slots: dict[str, str] = {}
+
+    def _mask(m: re.Match) -> str:
+        k = f"\x00URL{len(slots)}\x00"
+        slots[k] = m.group(0)
+        return k
+
+    s = _BRACKET_URL_RE.sub(_mask, str(text))
+    s = _BRACKET_OPEN_RE.sub(r"\1 \2", s)
+    s = _BRACKET_CLOSE_RE.sub(r"\1 \2", s)
+    for k, v in slots.items():
+        s = s.replace(k, v)
+    return s
+
+
+def normalize_bracket_spacing_html(html_doc: str) -> str:
+    """Normalize exterior spacing around all bracket types in visible HTML/SVG text nodes."""
+    tokens = re.split(r"(<!--.*?-->|<[^>]+>)", html_doc, flags=re.DOTALL)
+    skip_stack: list[str] = []
+    prev_vis_char = ""
+    prev_text_idx: int | None = None
+    last_was_close_inline = False
+
+    for i, tok in enumerate(tokens):
+        if not tok or tok.startswith("<!--"):
+            continue
+        if tok.startswith("<"):
+            m = re.match(r"^<\s*(/)?\s*([A-Za-z0-9:_-]+)", tok)
+            if m:
+                is_end = bool(m.group(1))
+                tag = m.group(2).lower()
+                is_self = tok.rstrip().endswith("/>")
+                if tag in _BRACKET_SKIP_TAGS and not is_self:
+                    if is_end:
+                        if skip_stack and skip_stack[-1] == tag:
+                            skip_stack.pop()
+                        if tag == "code" and not skip_stack:
+                            prev_vis_char = "X"
+                            prev_text_idx = None
+                            last_was_close_inline = True
+                            continue
+                    else:
+                        skip_stack.append(tag)
+                    prev_vis_char = ""
+                    prev_text_idx = None
+                    last_was_close_inline = False
+                elif tag in _BRACKET_BLOCK_TAGS:
+                    prev_vis_char = ""
+                    prev_text_idx = None
+                    last_was_close_inline = False
+                else:
+                    last_was_close_inline = is_end
+            continue
+
+        if skip_stack:
+            continue
+
+        fixed = ensure_space_around_brackets(tok)
+        if fixed and prev_vis_char and not fixed[0].isspace():
+            if fixed[0] in _OPEN_BRACKETS and prev_vis_char not in _NO_SPACE_BEFORE_OPEN and not prev_vis_char.isspace():
+                if last_was_close_inline or prev_text_idx is None:
+                    fixed = " " + fixed
+                else:
+                    tokens[prev_text_idx] += " "
+            elif prev_vis_char in _CLOSE_BRACKETS and fixed[0] not in _NO_SPACE_AFTER_CLOSE:
+                fixed = " " + fixed
+
+        tokens[i] = fixed
+        if fixed:
+            prev_vis_char = fixed[-1]
+            prev_text_idx = i
+            last_was_close_inline = False
+
+    return "".join(tokens)
+
+
 def clean_editorial_symbols(text: str) -> str:
     replacements = [
         ("⚠️ **", "<span class='tag'>注意</span> **"),
@@ -1576,7 +1671,7 @@ def main() -> None:
     out_pdf = Path(args.output).resolve()
     out_pdf.parent.mkdir(parents=True, exist_ok=True)
 
-    html_str = assemble_document(md_path, cfg, mode=mode)
+    html_str = normalize_bracket_spacing_html(assemble_document(md_path, cfg, mode=mode))
 
     body_no_code = re.sub(r"<(pre|code)\b[^>]*>.*?</\1>", "", html_str.split("<body>", 1)[-1], flags=re.DOTALL)
     # Handle <body class="...">
