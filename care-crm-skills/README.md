@@ -1,6 +1,8 @@
 # CARE CRM Skills (`care-crm-skills`)
 
 > **C**urate · **A**udit · **R**each · **E**ngage — Open-source, domain-agnostic Agent Skills for structured sourcing, due diligence, outreach, and relationship workflows (Overseas Open-Web + Domestic Platforms).
+>
+> **CARE 专属官网（模型介绍 + 多环境一键接入 + 在线 YAML/Prompt 定制工作台 + 完整指导手册）**：https://yizhengyuan.github.io/yzy-skills/care/
 
 **CARE** 将商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 体系。
 
