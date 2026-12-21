@@ -1,0 +1,41 @@
+# CARE Audit — Configuration Example (100% Synthetic Placeholder)
+# Copy this file to workspace/audit_config.yaml and customize for your project.
+
+project_name: "European Urban Timber & Climate Architecture Forum (Example)"
+adapter: "overseas_open_web"
+
+# Execution engine tier:
+#   "tier1_single_model"  -> Single model with strict Pass 1 (facts) -> Pass 2 (skeptical verifier) isolation
+#   "tier2_dual_model"    -> Two independent models + firsthand URL tie-breaker
+#   "tier3_multi_model"   -> 3+ independent blind models + anonymized shuffled double-blind arbitration
+engine_tier: "tier1_single_model"
+
+# Mandatory core dimensions (always enabled)
+core_dimensions:
+  - "identity_verification"
+  - "commercial_legal_compliance"
+  - "public_reputation"
+
+# Pluggable scenario risk packs (enable 0 or more as needed)
+enabled_risk_packs:
+  - "pack_brand_safety"
+  - "pack_academic_integrity"
+  # - "pack_cross_border"
+  # - "pack_nonprofit_governance"
+
+# Optional project-specific compliance notes (kept neutral and explicit)
+custom_red_lines:
+  - "Active listings on OFAC, UK, EU, or UN sanctions lists"
+  - "Confirmed convictions or active regulatory bans for financial fraud"
+
+# Org-first propagation policy
+org_propagation:
+  escalate_person_on_org_high_risk: true
+  attach_note_on_org_needs_review: true
+
+# Evidence & anti-false-positive policies
+policies:
+  require_primary_url_for_high_risk: true
+  low_footprint_fairness: true
+  namesake_min_anchors: 2
+  ignore_website_country_dropdowns: true

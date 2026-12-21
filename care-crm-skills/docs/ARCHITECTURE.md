@@ -1,0 +1,71 @@
+# CARE Architecture & Design Notes
+
+本文档说明 **CARE Skills**（v1.0 Overseas Open-Web Edition）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新数据源适配器。
+
+---
+
+## 1. 为什么将 Curate 与 Audit 强制解耦？
+
+在实战中，如果让同一个对话在「发现推荐对象」后直接顺手做「背景风险审核」，模型极易陷入**确认偏误（Confirmation Bias）**：
+
+- 上游寻源阶段积累的「推荐理由」「高优先级」「强烈建议邀请」等正向文案，会潜意识诱导模型在审核阶段淡化争议证据；
+- 反之，在寻源阶段过早引入严苛的风险词检索，又会导致候选池过窄、错失边缘跨界对象。
+
+因此，CARE 在两阶段之间设置了一道硬边界——`handoff_to_audit.py`：
+1. **Curate 负责「找得全、验得真、不猜邮箱」**，输出完整的业务拓展表；
+2. **交接脚本自动剥离所有主观评价列**（`priority`、`relevance_reason`、`notes`、`tags` 等），只向 Audit 传递客观身份锚点（姓名/机构名、别名、国家/地区、当前职务与所属机构、官网与公开主页 URL）；
+3. **Audit 永远以零先入为主的盲测视角启动**。
+
+---
+
+## 2. 三档自适应背调引擎（Adaptive Audit Engine）
+
+不同使用者的本地模型配置差异很大：有人只有单一客户端（如 ChatGPT Desktop 的 Codex 模式），有人具备双模型或多个 CLI。`care-audit` 不要求固定厂商或固定数量，而是按环境自动协商档位：
+
+| 档位 | 适用环境 | 核心防偏置机制 | 典型适用规模 |
+| :--- | :--- | :--- | :--- |
+| **Tier 1：单模型双轮隔离** | 仅有 1 个模型可用（如仅 ChatGPT Desktop Codex） | **角色与状态分离**：Pass 1 只采集客观事实与原始 URL、严禁下结论；Pass 2 切换怀疑论复核视角（或在支持的宿主中另启干净子任务）逐条开链验真、排重名、下判定 | 1–50 个对象 |
+| **Tier 2：双模型交叉校验** | 有 2 个不同模型可用 | 两个模型各自读取同一盲测分片独立检索；脚本自动通过一致项，仅对分歧或风险命中项执行一手 URL 复核 | 10–150 个对象 |
+| **Tier 3：多模型盲跑 + 双盲仲裁** | 有 3 个及以上模型可用 | 多路并行独立盲跑 → 脚本清洗模型名称并随机打乱来源顺序（`Source_A/B/C`）→ 仲裁轮在不知晓来源归属的前提下仅依据一手链接裁决 | 批量名单或高敏感场景 |
+
+> **关键不变量**：无论运行在 Tier 1、Tier 2 还是 Tier 3，最终定级均服从同一套**一手证据硬门槛**——任何 `High Risk` 判定必须附带可验证的一手公开 URL；无一手链接佐证的指控最高只能定为 `Needs Review` 并标注 `unverified`。
+
+---
+
+## 3. 核心维度 + 可插拔风险包（Core + Pluggable Risk Packs）
+
+为了避免把某个特定组织的内部审查尺度强加给所有使用者，`care-audit` 将核查维度拆分为两层：
+
+1. **3 项必选核心维度（Core Dimensions，默认始终开启）**：
+   - `identity_verification`（身份与主体真实性、重名排查）
+   - `commercial_legal_compliance`（商业注册、制裁名单、重大诉讼与监管处罚）
+   - `public_reputation`（主流媒体公开报道、重大伦理与声誉争议）
+2. **4 套可插拔场景风险包（Pluggable Packs，按需在 `audit_config.yaml` 中勾选）**：
+   - `pack_brand_safety`（商业品牌安全与合作冲突）
+   - `pack_cross_border`（跨境与公共事务合规，完全中性且由用户自行定义敏感口径）
+   - `pack_academic_integrity`（学术诚信、撤稿与机构资质）
+   - `pack_nonprofit_governance`（非营利组织透明度、慈善监管与资金治理）
+
+使用者还可以按相同 YAML 结构新增自定义风险包（例如医疗合规、金融持牌核查、供应链 ESG 等），无需改动任何脚本代码。
+
+---
+
+## 4. 数据源适配器架构（Adapters — 为 Phase 2 预留）
+
+两个 Skill 内部均设有 `references/adapters/` 目录：
+
+- **Phase 1（当前内置）**：`overseas_open_web.md`
+  - 聚焦海外公开互联网、政府/企业/慈善官方注册库（如 Companies House、SEC EDGAR、Charity Commission、OFAC/EU/UK Sanctions）、学术索引（ORCID、Crossref）与主流英文/多语种权威媒体。
+- **Phase 2（规划扩展槽位）**：区域平台与登录态数据源适配器
+  - 当业务拓展到需要登录态或封闭生态的地区性平台（如社媒 App、本地工商库）时，只需在 `adapters/` 下新增一份适配器文档，遵循「**采集与审核分离**（Capture-vs-Audit Separation）」原则——即由本地授权采集模块输出结构化文本证据卡片，再送入统一的 `care-audit` 判定与合流流水线，核心脚本完全复用。
+
+---
+
+## 5. 脚本设计约定（跨宿主兼容性）
+
+所有脚本遵循以下工程约定，确保在 macOS / Linux / Windows 及沙箱化 Codex 环境中稳定执行：
+
+- **纯 Python 3.9+ 标准库起步**：`csv`、`json`、`re`、`difflib`、`urllib.parse`、`pathlib`、`argparse`、`random`；
+- **可选依赖优雅降级**：尝试 `import openpyxl`；存在时导出带表头样式与自动列宽的 `.xlsx`，不存在时静默回退并仅输出 UTF-8-SIG `.csv`（不报错退出）；
+- **显式路径与相对引用**：所有输入输出均通过 CLI 参数传入，不硬编码任何宿主路径、代理端口或环境变量；
+- **严格隔离运行数据**：`.gitignore` 默认忽略 `workspace/`、`output/`、`data/` 及非模板 Excel 文件，避免使用者意外将真实名单提交至公开仓库。

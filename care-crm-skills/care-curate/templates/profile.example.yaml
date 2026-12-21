@@ -1,0 +1,55 @@
+# CARE Curate — Project Profile Example (100% Synthetic Placeholder)
+# Copy this file to your working directory (e.g. workspace/project_profile.yaml)
+# and fill in your real project parameters before running care-curate.
+
+project_name: "European Urban Timber & Climate Architecture Forum (Example)"
+goal: "Identify overseas research institutes, architecture practices, and specialized climate-design media/editors for speaker & press outreach."
+
+geography:
+  primary_regions:
+    - "United Kingdom"
+    - "Nordics (Sweden, Denmark, Norway, Finland)"
+    - "DACH (Germany, Austria, Switzerland)"
+  languages:
+    - "English"
+    - "German"
+
+target_scope:
+  entity_types:
+    - "org"
+    - "person"
+  tracks:
+    - name: "Track 1 — Sustainable Architecture & Timber Research"
+      quota: 15
+      focus: "University labs, architectural associations, and material innovation centers working on low-carbon timber construction."
+    - name: "Track 2 — Climate & Design Specialist Media"
+      quota: 15
+      focus: "Architecture magazines, urbanism newsletters, podcasts, and editors covering decarbonized cities."
+    - name: "Track 3 — Municipal & Civic Design Networks"
+      quota: 10
+      focus: "City design councils, green building councils, and public exhibition venues."
+
+exclusions:
+  - "Pure commercial real-estate brokerages without research or editorial output"
+  - "Inactive publications with no updates in the past 18 months"
+  - "Direct competitors listed in workspace/existing_exclusions.csv"
+
+golden_seeds:
+  - name: "Acme Urban Timber Lab (Synthetic Example)"
+    entity_type: "org"
+    url: "https://example.org/timber-lab"
+    why_good_fit: "Publishes open-access lifecycle studies and hosts annual European symposia."
+  - name: "Northwind Architecture Review (Synthetic Example)"
+    entity_type: "org"
+    url: "https://example.com/northwind-review"
+    why_good_fit: "Independent quarterly journal covering sustainable civic architecture."
+
+contact_policy:
+  allow_guessed_emails: false
+  preferred_channels:
+    - "direct_public_email"
+    - "official_press_email"
+    - "contact_form"
+    - "public_social"
+
+adapter: "overseas_open_web"

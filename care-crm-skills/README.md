@@ -1,0 +1,176 @@
+# CARE CRM Skills (`care-crm-skills`)
+
+> **C**urate · **A**udit · **R**each · **E**ngage — Open-source, domain-agnostic Agent Skills for structured overseas sourcing, due diligence, outreach, and relationship workflows.
+
+**CARE** 将跨国项目、商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 体系。
+
+本目录 **v1.0（海外公开网通用版 / Overseas Open-Web Edition）** 首批开源前两个核心模块：
+
+| 阶段 | Skill 目录 | 核心能力 | 适用引擎 |
+| :--- | :--- | :--- | :--- |
+| **C — Curate** | [`care-curate`](./care-curate/SKILL.md) | 种子发散寻源、存量名单补全、自动去重、一手来源校验、去偏置交接 | 任意具备联网检索与 Python 执行能力的 Agent |
+| **A — Audit** | [`care-audit`](./care-audit/SKILL.md) | **引擎自适应**背景调查与风险核查（单模型双轮隔离 / 双模型交叉 / 多模型盲跑双盲仲裁）、可插拔风险包、极简二选一复核 | **1 个模型即可开跑**（如仅使用 ChatGPT Desktop Codex），多模型时自动升档 |
+| **R — Reach** | *(Roadmap)* | 结构化跨文化高规格触达与邀请信撰写 | 计划后续版本开源 |
+| **E — Engage** | *(Roadmap)* | 回复分类、关系沉淀与结构化后续跟进 | 计划后续版本开源 |
+
+---
+
+## 设计原则
+
+1. **零业务硬编码（Domain-Agnostic）**：不包含任何特定行业、活动或私有流程。所有目标画像、筛选边界与风险口径均通过项目配置文件（`project_profile.yaml` / `audit_config.yaml`）在任务启动时声明。
+2. **引擎自适应（Engine-Agnostic Audit）**：背调不绑定特定厂商或多个 CLI。
+   - **Tier 1（单模型双轮隔离）**：手头只有 1 个模型（例如仅使用 **ChatGPT Desktop Codex**）时，强制拆分「Pass 1 客观取证」与「Pass 2 怀疑论独立复核」，降低确认偏误。
+   - **Tier 2（双模型交叉校验）**：手头有 2 个模型时，独立盲跑并对分歧项做一手 URL 核验。
+   - **Tier 3（多模型盲跑 + 双盲仲裁）**：手头有 3 个及以上模型时，自动去模型标识、随机乱序，仅对分歧或命中风险项发起双盲仲裁。
+3. **零依赖开箱即用（Zero-Friction Python）**：全部自动化脚本基于 **Python 3 标准库**运行，默认导出 Excel 兼容的 UTF-8-SIG `.csv` 与结构化 Markdown 报告；当环境已安装 `openpyxl` 时自动额外生成排版美观的 `.xlsx` 工作簿，不依赖特定字体或 PDF 渲染引擎。
+4. **可扩展平台适配器（Adapter Architecture）**：当前 `v1.0` 内置 `overseas_open_web`（海外公开网与权威注册库适配器）；目录中已预留 `adapters/` 扩展槽位，便于后续无侵入接入地区性平台或登录态数据源（Phase 2 路线图）。
+
+---
+
+## 快速安装
+
+本目录遵循通用 **Agent Skills** 规范（`SKILL.md` + 相对路径 `references/`、`scripts/`、`templates/`），可直接用于 **ChatGPT Desktop（Codex 模式）**、Codex CLI、Claude Code、Cursor 等支持 Agent Skills 的宿主环境。
+
+### 方式一：通过 Skills CLI 一键安装（推荐）
+
+```bash
+# 按需单独安装 care-curate 与 care-audit
+npx skills add yizhengyuan/yzy-skills --skill care-curate
+npx skills add yizhengyuan/yzy-skills --skill care-audit
+```
+
+### 方式二：ChatGPT Desktop（Codex 模式） / Codex CLI 手动安装
+
+```bash
+git clone https://github.com/yizhengyuan/yzy-skills.git /tmp/yzy-skills
+mkdir -p ~/.codex/skills
+cp -R /tmp/yzy-skills/care-crm-skills/care-curate ~/.codex/skills/
+cp -R /tmp/yzy-skills/care-crm-skills/care-audit ~/.codex/skills/
+```
+
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/yizhengyuan/yzy-skills.git "$env:TEMP\yzy-skills"
+New-Item -ItemType Directory -Force -Path "$HOME\.codex\skills" | Out-Null
+Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-curate" "$HOME\.codex\skills\"
+Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-audit" "$HOME\.codex\skills\"
+```
+
+或仅在当前项目工作区启用（项目级 Skill）：
+
+```bash
+mkdir -p .agents/skills
+cp -R /tmp/yzy-skills/care-crm-skills/care-curate .agents/skills/
+cp -R /tmp/yzy-skills/care-crm-skills/care-audit .agents/skills/
+```
+
+重启或新建一个 Codex 会话后，直接用自然语言调用即可，例如：
+- 「用 `$care-curate` 帮我围绕这 5 个种子机构，按海外气候科技与建筑领域拓展 30 个候选对象并去重导出表格。」
+- 「用 `$care-audit` 对这份候选名单做海外背景核查，当前只用单模型模式，挂载商业品牌安全与跨境合规两个风险包。」
+
+### 方式三：仅有网页端对话（无本地终端）时的轻量用法
+
+如果使用者暂时没有开启本地 Agent 环境，也可以直接把 [`care-curate/SKILL.md`](./care-curate/SKILL.md) 或 [`care-audit/SKILL.md`](./care-audit/SKILL.md)（配合 [`care-audit/references/adaptive_engines.md`](./care-audit/references/adaptive_engines.md) 中的 Tier 1 提示词）粘贴到网页端对话中按步骤执行；有本地终端时则可自动调用全部去重、脱敏盲测与汇总导出脚本。
+
+### 可选增强：自动生成 `.xlsx` Excel 文件
+
+全部脚本在裸 `python3`（3.9+）下均可零依赖运行并输出 `.csv` 与 `.md`。若希望同时自动输出多 Sheet `.xlsx` 文件，只需安装 `openpyxl`：
+
+```bash
+pip install openpyxl
+# 或使用 uv 临时运行：
+uv run --with openpyxl python care-audit/scripts/export_audit_deliverables.py --help
+```
+
+---
+
+## 目录结构
+
+```text
+care-crm-skills/
+├── README.md
+├── LICENSE
+├── .gitignore
+├── docs/
+│   └── ARCHITECTURE.md                     # CARE 框架设计、三档引擎与适配器扩展说明
+├── care-curate/                            # Stage 1: 海外通用寻源、补全、去重与盲测交接
+│   ├── SKILL.md
+│   ├── references/
+│   │   ├── onboarding_profile.md           # 任务启动画像访谈与字段定义
+│   │   ├── sourcing_playbook.md            # 机构/个人双轨发散、反猜测邮箱与一手校验规则
+│   │   ├── output_schema.md                # 标准数据字段与质量红线
+│   │   └── adapters/
+│   │       ├── README.md                   # 平台适配器扩展说明（Phase 2 预留）
+│   │       └── overseas_open_web.md        # Phase 1: 海外公开网寻源适配器
+│   ├── templates/
+│   │   └── profile.example.yaml            # 通用项目画像配置示例（虚构示例）
+│   └── scripts/
+│       ├── dedup_list.py                   # 多维归一化去重（精确/域名/邮箱/模糊）
+│       ├── export_sourcing_table.py        # 7 项质检 + CSV/XLSX 导出
+│       └── handoff_to_audit.py             # 去偏置清洗，输出盲测输入 JSON
+└── care-audit/                             # Stage 2: 引擎自适应海外背景核查与风险研判
+    ├── SKILL.md
+    ├── references/
+    │   ├── adaptive_engines.md             # Tier 1 / Tier 2 / Tier 3 引擎运行协议与提示词
+    │   ├── risk_packs.md                   # 3 项必选核心维度 + 4 套可插拔场景风险包
+    │   ├── verdict_standards.md            # 三级判定、一手链接硬门槛与防误杀校准原则
+    │   ├── rapid_review.md                 # 需复核清单的 A/B 分组与极简二选一拍板协议
+    │   └── adapters/
+    │       ├── README.md                   # 平台适配器扩展说明（Phase 2 预留）
+    │       └── overseas_open_web.md        # Phase 1: 海外权威注册库、制裁名单与新闻核查
+    ├── templates/
+    │   └── audit_config.example.yaml       # 通用背调口径配置示例（虚构示例）
+    └── scripts/
+        ├── normalize_audit_input.py        # 输入归一化、去偏置、机构抽取与盲测分片
+        ├── triage_and_anonymize.py         # 自动分流、去模型标识、乱序封存密钥
+        ├── merge_audit_verdicts.py         # 机构联动、一手链接硬门槛校验与最终合流
+        └── export_audit_deliverables.py    # 导出全量/待复核 CSV、可选 XLSX 与 Markdown 报告
+```
+
+---
+
+## 典型端到端流水线（Curate → Audit）
+
+```text
+1. 配置项目画像 (project_profile.yaml) + 种子对象
+        │
+        ▼  [care-curate]
+2. 机构/个人双轨寻源 → 一手官网核验 → dedup_list.py 去重 → export_sourcing_table.py 质检导出
+        │
+        ▼  handoff_to_audit.py（自动剥离推荐理由、优先级、内部备注等偏置字段）
+3. 盲测输入 JSON (blind_handoff.json)
+        │
+        ▼  [care-audit]
+4. normalize_audit_input.py（抽取关联机构、生成 ORG/PER 盲测分片）
+        │
+        ▼  自适应引擎执行（Tier 1 单模型双轮 / Tier 2 双模型 / Tier 3 多模型盲跑）
+5. triage_and_anonymize.py（一致通过直出 + 分歧项去标识乱序仲裁）
+        │
+        ▼
+6. merge_audit_verdicts.py（机构先审传导 + 一手 URL 硬门槛校验）
+        │
+        ▼
+7. export_audit_deliverables.py → CSV / XLSX + Markdown 决策报告 + A/B 极简复核卡
+```
+
+---
+
+## 路线图（Roadmap）
+
+- [x] **v1.0**: `care-curate` + `care-audit`（Overseas Open-Web Edition，支持 Tier 1/2/3 自适应引擎与 4 套可插拔风险包）
+- [ ] **v1.1**: 增加区域与登录态平台适配器规范（Phase 2：支持采审分离的本地/区域公开与社媒数据源）
+- [ ] **v1.2**: 开源 Stage 3 `care-reach`（高规格跨文化触达与个性化沟通框架）
+- [ ] **v1.3**: 开源 Stage 4 `care-engage`（多轮往来跟进与关系节奏管理）
+
+---
+
+## 免责声明与合规说明
+
+- `care-curate` 与 `care-audit` 仅用于对**公开可获取信息（OSINT）**进行结构化整理与风险提示，不构成法律意见、征信报告或合规背书。
+- 使用者应遵守所在司法辖区及目标地区的数据隐私法规（如 GDPR、CCPA 等），严禁用于抓取非公开个人敏感数据或绕过平台访问控制。
+- 所有 `Needs Review`（需复核）与 `High Risk`（高风险）结果均为辅助决策建议，最终决定应由人工结合一手来源做出。
+
+## License
+
+[MIT License](./LICENSE)

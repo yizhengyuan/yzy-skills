@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime workspaces & user data (never commit real lists or audit outputs)
+workspace/
+work/
+output/
+outputs/
+data/
+*.env
+.env*
+*.log
+
+# Generated tables outside templates/
+*.xlsx
+*.xls
+!templates/**/*.xlsx
