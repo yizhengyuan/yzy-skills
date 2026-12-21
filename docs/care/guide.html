@@ -87,10 +87,10 @@
         <li><a href="#ch-curate">01 · Stage 1：care-curate 寻源</a></li>
         <li><a href="#ch-audit">02 · Stage 2：care-audit 背调</a></li>
         <li><a href="#ch-reach">03 · Stage 3：care-reach 破冰</a></li>
-        <li><a href="#ch-customize">04 · 深度定制与团队落地</a></li>
-        <li><a href="#ch-scripts">05 · 13 个脚本命令速查表</a></li>
-        <li><a href="#ch-faq">06 · 高频问题与排障 FAQ</a></li>
-        <li><a href="#ch-engage">07 · Stage 4：care-engage 跟进与回流</a></li>
+        <li><a href="#ch-engage">04 · Stage 4：care-engage 跟进与回流</a></li>
+        <li><a href="#ch-customize">05 · 深度定制与团队落地</a></li>
+        <li><a href="#ch-scripts">06 · 13 个脚本命令速查表</a></li>
+        <li><a href="#ch-faq">07 · 高频问题与排障 FAQ</a></li>
       </ul>
       <div class="sidebar-foot">
         <strong>Strictly Draft-Only</strong>
@@ -177,7 +177,7 @@
         </ol>
 
         <h3>1.3 海外公开网 vs 国内三层合规采集</h3>
-        <p>通过 <span class="inline-code">project_profile.yaml</span> 中的 <span class="inline-code">adapter</span> 切换 <span class="inline-code">overseas_open_web</span>、<span class="inline-code">domestic_platforms</span> 或 <span class="inline-code">dual</span>。国内寻源严格采用三层合规分层：A 层公网与官网直查 → B 层本人已登录浏览器读公开主页（遇短信/滑块立即人工接手，绝不绕过反爬）→ C 层微信公众号/视频号等封闭 App 汇总导入。仅录公开商务入口，严禁收集私人手机号或非公开隐私。</p>
+        <p>通过 <span class="inline-code">project_profile.yaml</span> 中的 <span class="inline-code">adapter</span> 切换 <span class="inline-code">overseas_open_web</span>、<span class="inline-code">domestic_platforms</span> 或 <span class="inline-code">dual</span>。国内寻源采用三层合规分层：A 层公网与官网直查 → B 层本人已登录浏览器读公开主页（遇短信/滑块立即人工接手，绝不绕过反爬；<strong>需注意部分平台服务条款限制自动化或高频采集，存在账号限流或封禁风险，请保持低频人工节奏并自行评估条款合规</strong>）→ C 层微信公众号/视频号等封闭 App 汇总导入。仅录公开商务入口，严禁收集私人手机号或非公开隐私。</p>
 
         <div class="terminal-card" style="margin-top:16px;">
           <div class="terminal-bar">
@@ -345,33 +345,78 @@ python3 care-curate/scripts/handoff_to_audit.py \
             <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>BASH // AUDIT GATE &amp; ANTI-BLAST LINTER</span>
             <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
           </div>
-          <div class="terminal-body"># 1. 背调门控准入（强制拦截 High Risk 与未拍板 Needs Review）
+          <div class="terminal-body"># 1. 背调与全局 DNC 双重门控准入（拦截 High Risk、未拍板项与全局退出名单）
 python3 care-reach/scripts/prepare_reach_brief.py \
   --audit workspace/audit_run/final_verdicts.json \
   --curate workspace/curate_output/curated_batch.csv \
   --output workspace/reach_run/reach_queue.json
 
-# 2. 运行 5 项反 AI 味与跨稿雷同度审计（相似度 > 0.72 标红），导出人工终审包
+# 2. 运行 6 项质检（全局 DNC、锚点 URL+原句硬门槛、反 AI 味与跨稿雷同度审计），导出人工终审包
 python3 care-reach/scripts/lint_outreach_drafts.py \
   --input workspace/reach_run/drafts_raw.json \
   --profile workspace/reach_profile.yaml \
   --output-dir workspace/reach_run/deliverables \
-  --max-similarity 0.72</div>
+  --max-similarity 0.72 \
+  --strict</div>
         </div>
       </article>
 
       <!-- Chapter 04 -->
+      <article class="guide-chapter" id="ch-engage">
+        <div class="ch-head">
+          <div>
+            <div class="ch-tag">CHAPTER 04 · STAGE 4 · CARE-ENGAGE</div>
+            <h2>Stage 4：care-engage 双向跟进、草稿教练与上游回流</h2>
+          </div>
+          <span class="pill-badge sage">v1.5 Released</span>
+        </div>
+        <p><strong>care-engage</strong> 将首触之后的关系经营沉淀为四项代码级纪律，并与 Stage 1 形成 <span class="inline-code">C → A → R → E → C</span> 复盘闭环：</p>
+        <ul>
+          <li><strong>判读与起草分离 + 严格输入校验</strong>：高语境模糊回复先屏蔽我方愿望盲判原话再起草；非法状态（如误写 <span class="inline-code">opt_out</span>）、缺失日期或非法承诺人直接报退出码 2，绝不静默排入跟进队列。</li>
+          <li><strong>跨项目全局退出锁 + 可配置上限</strong>：读取 <span class="inline-code">engage_config.yaml</span> 动态控制渠道跟进次数；到达上限自动转体面收尾并归档；任何 <span class="inline-code">hard_opt_out</span> 同步写入 <span class="inline-code">~/.care/do_not_contact.json</span>，跨项目拦截。</li>
+          <li><strong>原文承诺台账 + 信任公式草稿教练</strong>：无 <span class="inline-code">source_quote</span> 的对方口头客套标记为未核实；支持用《The Trusted Advisor》信任公式点评用户自写草稿。</li>
+          <li><strong>回流 Stage 1 校准画像</strong>：自动输出 <span class="inline-code">curate_feedback_summary.md</span>，汇总婉拒归因、渠道真实响应率与热转介线索池。</li>
+        </ul>
+        <div class="terminal-card" style="margin-top:16px;">
+          <div class="terminal-bar">
+            <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>BASH // CARE-ENGAGE PIPELINE &amp; DATA PURGE</span>
+            <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
+          </div>
+          <div class="terminal-body"># 1. 读取 engage_config.yaml 更新台账、同步全局 DNC，生成承诺预警、今日待办与上游回流摘要
+python3 care-engage/scripts/update_relationship_ledger.py \
+  --config workspace/engage_config.yaml \
+  --ledger workspace/engage_run/relationship_ledger.json \
+  --updates workspace/engage_run/latest_updates.json \
+  --output-dir workspace/engage_run
+
+# 2. 运行 6 项反催促、全局 DNC、防复制粘贴与单请求质检，导出人工终审包
+python3 care-engage/scripts/lint_followup_drafts.py \
+  --input workspace/engage_run/followup_drafts_raw.json \
+  --ledger workspace/engage_run/relationship_ledger.json \
+  --config workspace/engage_config.yaml \
+  --output-dir workspace/engage_run/deliverables \
+  --strict
+
+# 3. 响应数据删除请求或清理过期档案（先加 --dry-run 演练，默认保留最小 DNC 拦截条目）
+python3 care-engage/scripts/purge_entity.py \
+  --workspace workspace/ \
+  --email target@example.org \
+  --dry-run</div>
+        </div>
+      </article>
+
+      <!-- Chapter 05 -->
       <article class="guide-chapter" id="ch-customize">
         <div class="ch-head">
           <div>
-            <div class="ch-tag">CHAPTER 04 · CUSTOMIZATION &amp; TEAM ROLLOUT</div>
+            <div class="ch-tag">CHAPTER 05 · CUSTOMIZATION &amp; TEAM ROLLOUT</div>
             <h2>深度二次定制与团队隐私隔离指南</h2>
           </div>
           <span class="pill-badge terra">Zero Code Changes</span>
         </div>
         <p>日常业务迁移主要只需调整 <span class="inline-code">workspace/</span> 中的 4 份 YAML，通常无需分叉或修改 Skill 源码。</p>
 
-        <h3>4.1 零代码扩展行业专属风险包（custom_packs）</h3>
+        <h3>5.1 零代码扩展行业专属风险包（custom_packs）</h3>
         <p>如涉及医疗合规、金融持牌资质或供应链 ESG 核查，直接在 <span class="inline-code">workspace/audit_config.yaml</span> 末尾追加 <span class="inline-code">custom_packs</span> 段落，Agent 在 Pass 1 与 Pass 2 会自动纳入核查：</p>
         <div class="terminal-card" style="margin:12px 0 18px;">
           <div class="terminal-bar">
@@ -390,7 +435,7 @@ python3 care-reach/scripts/lint_outreach_drafts.py \
       - "国家金融监督管理总局行政处罚公开信息"</div>
         </div>
 
-        <h3>4.2 新增区域数据源适配器与团队暗号</h3>
+        <h3>5.2 新增区域数据源适配器与团队暗号</h3>
         <ul>
           <li><strong>扩展新地区适配器</strong>：在 <span class="inline-code">references/adapters/</span> 中复制 <span class="inline-code">overseas_open_web.md</span> 新建如 <span class="inline-code">jp_platforms.md</span>，写清当地工商登记库与重名规则，直接复用现有 13 个脚本。</li>
           <li><strong>团队专属禁用词与暗号</strong>：将团队反感的套话加入 <span class="inline-code">reach_profile.yaml</span> 的 <span class="inline-code">forbidden_phrases</span>，传入 <span class="inline-code">--profile</span> 即自动拦截；在项目 <span class="inline-code">AGENTS.md</span> 中可定义一句话内部触发口令。</li>
@@ -401,11 +446,11 @@ python3 care-reach/scripts/lint_outreach_drafts.py \
         </div>
       </article>
 
-      <!-- Chapter 05 -->
+      <!-- Chapter 06 -->
       <article class="guide-chapter" id="ch-scripts">
         <div class="ch-head">
           <div>
-            <div class="ch-tag">CHAPTER 05 · CLI REFERENCE</div>
+            <div class="ch-tag">CHAPTER 06 · CLI REFERENCE</div>
             <h2>全部 13 个零依赖 Python 脚本速查表</h2>
           </div>
           <span class="pill-badge sage">Python 3.9+ Stdlib</span>
@@ -506,11 +551,11 @@ python3 care-crm-skills/examples/run_smoke_test.py</div>
         </div>
       </article>
 
-      <!-- Chapter 06 -->
+      <!-- Chapter 07 -->
       <article class="guide-chapter" id="ch-faq">
         <div class="ch-head">
           <div>
-            <div class="ch-tag">CHAPTER 06 · TROUBLESHOOTING &amp; FAQ</div>
+            <div class="ch-tag">CHAPTER 07 · TROUBLESHOOTING &amp; FAQ</div>
             <h2>高频问题与排障 FAQ（10 问）</h2>
           </div>
           <span class="pill-badge muted">10 Q&amp;As</span>
@@ -518,7 +563,7 @@ python3 care-crm-skills/examples/run_smoke_test.py</div>
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>1. 我只有 1 个模型（比如只用 ChatGPT Desktop Codex），用 CARE 背调会不会不准？</summary>
-            <div class="faq-body">完全可用，Tier 1「单模型双轮隔离」正是为此设计：Pass 1 只收集一手公开事实与 URL、严禁定高风险，Pass 2 切换怀疑论视角逐条验真排重名，再叠加密封的一手依据代码硬门槛，能挡掉绝大部分单轮确认偏误与幻觉。</div>
+            <div class="faq-body">可用。Tier 1「单模型双轮隔离」将流程拆为 Pass 1（纯收集一手公开事实与 URL、严禁定高风险）和 Pass 2（怀疑论视角逐条验真排重名），再叠加代码级一手依据硬门槛。<strong>注意</strong>：如果在同一对话里连续运行，模型仍能看到自己前文推理，隔离强度偏弱；宿主支持子任务时，建议让 Pass 2 在独立新上下文中执行以获得真正隔离。</div>
           </details>
           <details class="faq-item">
             <summary>2. 为什么必须把 Curate 和 Audit 拆成两阶段并运行 handoff_to_audit.py？</summary>
@@ -526,7 +571,7 @@ python3 care-crm-skills/examples/run_smoke_test.py</div>
           </details>
           <details class="faq-item">
             <summary>3. 国内微信公众号、视频号或小红书搜不到全文怎么办？</summary>
-            <div class="faq-body">不要试图强行绕过登录或验证码。按 <span class="inline-code">domestic_platforms</span> 采审分离协议：B 层使用本人已登录浏览器读公开页（遇验证手动通过），C 层用第 2 章两套中性提示词回收客观事实，落盘证据卡后跑 <span class="inline-code">ingest_evidence_cards.py</span> 即可满足一手依据硬门槛。</div>
+            <div class="faq-body">不要试图强行绕过登录或验证码。按 <span class="inline-code">domestic_platforms</span> 采审分离协议：B 层使用本人已登录浏览器读公开页（遇验证手动通过，<strong>同时注意保持低频人工节奏，留意各平台服务条款与账号限流/封禁风险</strong>），C 层用第 2 章两套中性提示词回收客观事实，落盘证据卡后跑 <span class="inline-code">ingest_evidence_cards.py</span> 即可满足一手依据硬门槛。</div>
           </details>
           <details class="faq-item">
             <summary>4. 未跑 care-audit 直接运行 prepare_reach_brief.py 报错怎么办？</summary>
@@ -557,24 +602,6 @@ python3 care-crm-skills/examples/run_smoke_test.py</div>
             <div class="faq-body">完全不会。本网站为纯静态 HTML/CSS/JS，零后端、零数据库、零上报。所有 YAML 序列化与 <span class="inline-code">.zip</span> 打包 100% 在你的本地浏览器内存中完成。</div>
           </details>
         </div>
-      </article>
-
-      <!-- Chapter 07 -->
-      <article class="guide-chapter" id="ch-engage">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 07 · STAGE 4 · CARE-ENGAGE</div>
-            <h2>Stage 4：care-engage 双向跟进、草稿教练与上游回流（v1.5 已开源）</h2>
-          </div>
-          <span class="pill-badge sage">v1.5 Released</span>
-        </div>
-        <p><strong>care-engage</strong> 将首触之后的关系经营沉淀为四项代码级纪律，并与 Stage 1 形成 <span class="inline-code">C → A → R → E → C</span> 复盘闭环：</p>
-        <ul>
-          <li><strong>判读与起草分离 + 严格输入校验</strong>：高语境模糊回复先屏蔽我方愿望盲判原话再起草；非法状态（如误写 <span class="inline-code">opt_out</span>）或缺失日期直接报退出码 2，绝不静默排入跟进队列。</li>
-          <li><strong>跨项目全局退出锁 + 可配置上限</strong>：读取 <span class="inline-code">engage_config.yaml</span> 动态控制渠道跟进次数；到达上限自动转体面收尾并归档；任何 <span class="inline-code">hard_opt_out</span> 同步写入 <span class="inline-code">~/.care/do_not_contact.json</span>，跨项目拦截。</li>
-          <li><strong>原文承诺台账 + 信任公式草稿教练</strong>：无 <span class="inline-code">source_quote</span> 的对方口头客套标记为未核实；支持用《The Trusted Advisor》信任公式点评用户自写草稿。</li>
-          <li><strong>回流 Stage 1 校准画像</strong>：自动输出 <span class="inline-code">curate_feedback_summary.md</span>，汇总婉拒归因、渠道真实响应率与热转介线索池。</li>
-        </ul>
         <div style="margin-top:20px;">
           <a class="btn btn-primary" href="./index.html#workbench">回到在线定制工作台，一键生成 4 份 YAML 配置 →</a>
         </div>
