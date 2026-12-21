@@ -2,9 +2,10 @@
 
 由 `yizhengyuan` 维护的可复用 AI Agent Skills 集合（兼容 Codex、Claude Code、Antigravity、Cursor 等），主要面向中文工作场景。
 
-> **在线介绍页（支持一键复制暗号、配置与安装命令）**：
-> - **落纸（`luozhi`，原 `red-editorial-pdf`）官网**：https://www.yizhengyuan.space/luozhi （GitHub Pages 镜像：https://yizhengyuan.github.io/yzy-skills/）
-> - **CARE 模型专属官网（含在线定制工作台与完整指导手册）**：https://www.yizhengyuan.space/care （GitHub Pages 镜像：https://yizhengyuan.github.io/yzy-skills/care/）
+> **正式官网（支持一键复制暗号、配置与安装命令）**：
+> - **落纸（`luozhi`，原 `red-editorial-pdf`）官网**：https://www.yizhengyuan.space/luozhi
+> - **CARE 模型专属官网（含在线定制工作台与完整指导手册）**：https://www.yizhengyuan.space/care
+> - *(原 GitHub Pages 链接 `yizhengyuan.github.io/yzy-skills/` 已自动跳转至正式官网)*
 
 ## 可用技能一览
 

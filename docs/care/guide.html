@@ -3,630 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CARE 模型实战与定制指导手册 · care-crm-skills v1.5</title>
-  <meta name="description" content="CARE（Curate · Audit · Reach · Engage）开源 Agent Skills 完整实战与二次定制指导手册：分流路径、国内采审分离、6 渠道卡尺、13 脚本速查与排障 FAQ。" />
+  <title>CARE 模型实战与定制指导手册 · 正在前往正式官网</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://www.yizhengyuan.space/care/guide" />
+  <meta http-equiv="refresh" content="0; url=https://www.yizhengyuan.space/care/guide" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&family=Lato:wght@400;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1.5" />
+  <script>
+    (function () {
+      var target = "https://www.yizhengyuan.space/care/guide" + window.location.search + window.location.hash;
+      window.location.replace(target);
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #FFF8F5;
+      color: #201A17;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      padding: 32px 28px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      box-shadow: 0 12px 32px -8px rgba(32, 26, 23, 0.08);
+      text-align: center;
+    }
+    .seal {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 16px;
+      border-radius: 12px;
+      background: #781F00;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    h1 { font-size: 20px; margin-bottom: 10px; }
+    p { font-size: 14px; line-height: 1.7; color: #5C524C; margin-bottom: 22px; }
+    .btn {
+      display: inline-block;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: #781F00;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .links {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 13px;
+    }
+    .links a { color: #781F00; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-  <!-- Unified Topbar Shell -->
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand-link" href="./index.html">
-        <span class="brand-seal">C</span>
-        <span class="brand-meta">
-          <span class="brand-name">CARE Model</span>
-          <span class="brand-sub">care-crm-skills · v1.5</span>
-        </span>
-      </a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="./index.html#philosophy">模型理念</a>
-        <a href="./index.html#stages">四阶段架构</a>
-        <a href="./index.html#install">接入 Agent</a>
-        <a href="./index.html#workbench">在线定制</a>
-        <a href="./guide.html" class="active">指导手册</a>
-      </nav>
-      <div class="topbar-right">
-        <a class="nav-pill is-mono hide-mobile" href="https://github.com/yizhengyuan/yzy-skills/tree/main/care-crm-skills" target="_blank" rel="noopener">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          yizhengyuan/yzy-skills
-        </a>
-        <a class="nav-pill is-primary" href="./index.html#workbench">
-          打开定制工作台
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Handbook Hero + Instant Search -->
-  <section class="guide-hero">
-    <div class="container guide-hero-grid">
-      <div>
-        <span class="pill-badge warm">
-          <span class="dot-sage"></span>
-          CARE Official Handbook · v1.5（C + A + R + E 四阶段全闭环）
-        </span>
-        <h1>CARE 模型实战与定制指导手册</h1>
-        <p class="guide-hero-lead">
-          从零终端网页端到多模型双盲仲裁团队部署：涵盖分流起步路径、国内平台中立采集证据卡、6 渠道限额矩阵、跨项目退出锁、自定义 YAML 风险包与全部 13 个零依赖脚本速查。
-        </p>
-      </div>
-
-      <div class="search-card">
-        <div class="search-input-wrap">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ink-subtle);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input
-            type="search"
-            id="guide-search"
-            placeholder="检索章节、脚本名、YAML 字段或 FAQ..."
-            aria-label="检索指导手册"
-          />
-          <span class="search-count" id="guide-search-stat">8 / 8 章</span>
-        </div>
-        <div class="hot-tags">
-          <span>热搜：</span>
-          <button class="hot-tag" type="button" data-hot="采审分离">采审分离</button>
-          <button class="hot-tag" type="button" data-hot="Tier 1">Tier 1</button>
-          <button class="hot-tag" type="button" data-hot="Draft-Only">Draft-Only</button>
-          <button class="hot-tag" type="button" data-hot="custom_packs">custom_packs</button>
-          <button class="hot-tag" type="button" data-hot="小红书">小红书</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Sticky TOC + 8 Chapter Cards -->
-  <main class="container guide-layout">
-    <aside class="guide-sidebar" aria-label="手册目录">
-      <div class="toc-title">目录 · 8 CHAPTERS</div>
-      <ul class="toc-list" id="toc-list">
-        <li><a href="#ch-quickstart" class="active">00 · 快速起步分流路径</a></li>
-        <li><a href="#ch-curate">01 · Stage 1：care-curate 寻源</a></li>
-        <li><a href="#ch-audit">02 · Stage 2：care-audit 背调</a></li>
-        <li><a href="#ch-reach">03 · Stage 3：care-reach 破冰</a></li>
-        <li><a href="#ch-engage">04 · Stage 4：care-engage 跟进</a></li>
-        <li><a href="#ch-customize">05 · 深度定制与团队落地</a></li>
-        <li><a href="#ch-scripts">06 · 13 个脚本命令速查表</a></li>
-        <li><a href="#ch-faq">07 · 高频问题与排障 FAQ</a></li>
-      </ul>
-      <div class="sidebar-foot">
-        <strong>Strictly Draft-Only</strong>
-        所有配置、背调清单与破冰草稿均在本地生成，绝不自动对外发送。
-      </div>
-    </aside>
-
-    <div class="guide-content" id="guide-content">
-      <!-- Chapter 00 -->
-      <article class="guide-chapter" id="ch-quickstart">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 00 · ONBOARDING TRACKS</div>
-            <h2>快速起步分流路径（按现有工具对号入座）</h2>
-          </div>
-          <span class="pill-badge sage">3 条路径</span>
-        </div>
-        <p>CARE 的首要工程原则是不逼迫用户换工具。三类使用环境共用同一套 Profile-Driven YAML 与核心红线：</p>
-
-        <div class="table-card" style="box-shadow:none; margin: 14px 0 18px;">
-          <div class="table-scroll">
-            <table class="atelier-table">
-              <thead>
-                <tr>
-                  <th>分流路径</th>
-                  <th>适用工具与人群</th>
-                  <th>三步起步法</th>
-                  <th>能力覆盖</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="stage-code">Path A · Web-Only</span></td>
-                  <td>仅有网页版 ChatGPT / Claude / Gemini，不想配本地环境</td>
-                  <td>1. 在首页「纯网页端无终端模式」复制协议胶囊；<br>2. 在定制工作台复制「Agent 启动词」；<br>3. 一并粘贴进网页首轮对话即可开跑。</td>
-                  <td>完整享用寻源红线、单模型双轮防偏误、反 AI 味破冰规范。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Path B · Single-Model</span></td>
-                  <td>ChatGPT Desktop (Codex)、Claude Code、Antigravity、Cursor</td>
-                  <td>1. 用 <span class="inline-code">npx skills add</span> 或发给 AI 自动安装；<br>2. 在工作台打包下载 <span class="inline-code">care-workspace-config.zip</span>；<br>3. 发出启动词，全自动调用脚本。</td>
-                  <td>解锁全部 13 个零依赖脚本、7 项硬质检、Tier 1 双轮隔离、跨项目 DNC 与反群发雷同审计。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Path C · Multi-Model</span></td>
-                  <td>具备 2 个或 3+ 独立模型 API/CLI 的团队与高频工作流</td>
-                  <td>1. 同 Path B 安装 4 个 Skill；<br>2. 在 <span class="inline-code">audit_config.yaml</span> 切换 <span class="inline-code">tier2_dual_model</span> 或 <span class="inline-code">tier3_multi_model</span>；<br>3. 多路独立盲跑并去标识双盲仲裁。</td>
-                  <td>大批量高敏名单零偏置交叉验真、国内采审分离证据卡打包、行业自定义风险包。</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="guide-callout">
-          <strong>新手首次跑通建议：</strong>不要一上来就扫 200 人。先跑一次仓库自带的 <span class="inline-code">python3 care-crm-skills/examples/run_smoke_test.py</span> 验证本地环境，再在 <a href="./index.html#workbench" style="color:var(--primary);text-decoration:underline;font-weight:700;">在线定制工作台</a> 选一个相近预设，用 <strong>5–10 个真实候选对象</strong>跑完一遍「Curate → Audit → Reach → Engage」全链路。
-        </div>
-      </article>
-
-      <!-- Chapter 01 -->
-      <article class="guide-chapter" id="ch-curate">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 01 · STAGE 1 · CARE-CURATE</div>
-            <h2>Stage 1：care-curate 策展式寻源与零破坏补全</h2>
-          </div>
-          <span class="pill-badge terra">3 Scripts · 7 QA Checks</span>
-        </div>
-        <p>Curate 专注解决「找得准、验得真、不猜邮箱、不污染下游背调」四个核心问题。</p>
-
-        <h3>1.1 三大工作模式</h3>
-        <ul>
-          <li><strong>Mode A（种子发散寻源）</strong>：围绕业务目标与 3–10 个标杆种子拆分 3–6 条正交赛道，按配额发散、去重并导出交付表。</li>
-          <li><strong>Mode B（存量名单补全 · 零破坏硬约束）</strong>：针对你已有的 CSV/Excel 名单核验职务并补公开联系入口，<strong>100% 保留原有行顺序与原始 ID</strong>；发现某人离职或主体停运只标注状态，绝不擅自删行。</li>
-          <li><strong>Mode C（多表合并清洗与盲测交接）</strong>：合并多份名单归一化去重，直接剥离推荐理由/优先级后交棒 <span class="inline-code">care-audit</span>。</li>
-        </ul>
-
-        <h3>1.2 四条不可突破的寻源红线</h3>
-        <ol>
-          <li><strong>先机构、后个人（Org-First）</strong>：优先锁定高契合机构、学会、媒体或实验室，再从官网 Team / Editorial / Faculty 页面定位关键人，大幅降低头衔过期率。</li>
-          <li><strong>一手页面直连核验</strong>：每条入表记录必须附至少 1 个真实可访问的一手公开页，严禁凭模型记忆编造链接或头衔。</li>
-          <li><strong>绝对禁止猜测邮箱（Zero Email Guessing）</strong>：只录公开页明文展示的邮箱或官方联系页 URL；严禁按 <span class="inline-code">firstname.lastname@domain</span> 自行拼接。</li>
-          <li><strong>去偏置交接边界</strong>：进入背调前必须运行 <span class="inline-code">handoff_to_audit.py</span> 剥离所有主观评价列，防止上游推荐文案诱导下游确认偏误。</li>
-        </ol>
-
-        <h3>1.3 海外公开网 vs 国内三层合规采集</h3>
-        <p>通过 <span class="inline-code">project_profile.yaml</span> 中的 <span class="inline-code">adapter</span> 切换 <span class="inline-code">overseas_open_web</span>、<span class="inline-code">domestic_platforms</span> 或 <span class="inline-code">dual</span>。国内寻源采用三层合规分层：A 层公网与官网直查 → B 层本人已登录浏览器读公开主页（遇短信/滑块立即人工接手，绝不绕过反爬；<strong>需注意部分平台服务条款限制自动化或高频采集，存在账号限流或封禁风险，请保持低频人工节奏并自行评估条款合规</strong>）→ C 层微信公众号/视频号等封闭 App 汇总导入。仅录公开商务入口，严禁收集私人手机号或非公开隐私。</p>
-
-        <div class="terminal-card" style="margin-top:16px;">
-          <div class="terminal-bar">
-            <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>BASH // CARE-CURATE PIPELINE</span>
-            <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
-          </div>
-          <div class="terminal-body"># 1. 三层归一化去重（可比对已有主表）
-python3 care-curate/scripts/dedup_list.py \
-  --input workspace/candidates_raw.json \
-  --existing workspace/existing_master.csv \
-  --output workspace/candidates_deduped.csv \
-  --report workspace/dedup_report.json
-
-# 2. 执行 7 项硬质检并导出 UTF-8-SIG CSV（有 openpyxl 自动出 .xlsx）
-python3 care-curate/scripts/export_sourcing_table.py \
-  --input workspace/candidates_final.json \
-  --output-dir workspace/curate_output \
-  --prefix curated_batch
-
-# 3. 剥离主观评价列，产出盲测输入给 Stage 2
-python3 care-curate/scripts/handoff_to_audit.py \
-  --input workspace/curate_output/curated_batch.csv \
-  --output workspace/curate_output/blind_handoff.json</div>
-        </div>
-      </article>
-
-      <!-- Chapter 02 -->
-      <article class="guide-chapter" id="ch-audit">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 02 · STAGE 2 · CARE-AUDIT</div>
-            <h2>Stage 2：care-audit 自适应背调与国内采审分离</h2>
-          </div>
-          <span class="pill-badge sage">Primary Evidence Hard Gate</span>
-        </div>
-        <p>Audit 的设计底线是：既不漏掉经一手坐实的重大风险，也绝不因 AI 幻觉、重名混淆或低曝光误杀优质伙伴。</p>
-
-        <h3>2.1 三档自适应算力引擎</h3>
-        <div class="tier-trio">
-          <div class="tier-card">
-            <h4>Tier 1 · 单模型双轮隔离</h4>
-            <p>仅有 1 个模型（如 ChatGPT Desktop Codex）时，强制拆分 Pass 1（纯中立采证禁定级）与 Pass 2（怀疑论独立开链验真排重名），适合 1–50 个对象。</p>
-          </div>
-          <div class="tier-card">
-            <h4>Tier 2 · 双模型交叉核验</h4>
-            <p>具备 2 个独立模型时各自盲跑同一分片；一致 Pass 自动直通，仅对分歧或风险命中项做一手链接复核，适合 10–150 个对象。</p>
-          </div>
-          <div class="tier-card">
-            <h4>Tier 3 · 多模型双盲仲裁</h4>
-            <p>3+ 独立模型并行盲跑 → 脚本清洗模型厂商名并随机编号 <span class="inline-code">Source_A/B/C</span> → 匿名仲裁锁盘后才解封密钥，适合批量高敏场景。</p>
-          </div>
-        </div>
-
-        <h3>2.2 国内封闭平台「采审分离」实操模板</h3>
-        <div class="capture-split">
-          <div class="terminal-card">
-            <div class="terminal-bar">
-              <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>PROMPT // 企业与机构中性采集模板</span>
-              <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
-            </div>
-            <div class="terminal-body is-prompt">请检索【机构全称 / 品牌名 / 公众号名称】自【起始年月】至今的公开信息，仅按时间客观列出：① 官方账号认证主体与历史改名记录；② 公开报道或官方声明中的主要业务、合作方与大事件；③ 工商登记、监管通报或公开媒体报道中出现的争议或处罚原文标题、发布日期与来源。只需客观摘录原话与链接，不做任何评价或定性。</div>
-          </div>
-          <div class="capture-principle">
-            <div>
-              <span class="pill-badge terra">Capture-vs-Audit 隔离原则</span>
-              <h4>为什么不让采集端直接打分定级？</h4>
-              <p>面对微信公众号、视频号、小红书与企查查等登录墙平台，在采集端输入带主观立场或高敏定性的词容易触发拒答、截断或锚定偏见。</p>
-              <p>先用中性指令搬运客观事实落盘为结构化证据卡，再通过 <span class="inline-code">ingest_evidence_cards.py</span> 去偏置校验后送入 <span class="inline-code">care-audit</span>，直接复用核心三档仲裁管线。</p>
-            </div>
-            <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-subtle);">domestic_platforms · v1.1+</span>
-          </div>
-        </div>
-
-        <div class="terminal-card" style="margin-bottom:18px;">
-          <div class="terminal-bar">
-            <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>PROMPT // 个人与创作者中性采集模板</span>
-            <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
-          </div>
-          <div class="terminal-body is-prompt">请检索【姓名 / 公开账号名】（关联机构/城市：【机构或城市】）自【起始年月】至今的公开内容与媒体报道，仅按时间客观列出：① 公开认证身份与任职单位；② 代表性公开作品、演讲或主要合作；③ 若存在公开争议、维权或监管通报，请列出标题、发布日期、来源及关键原句。仅限能确认与上述身份锚点一致的条目，不做主观评价。</div>
-        </div>
-
-        <h3>2.3 四条防误杀校准铁律与 1 分钟 A/B 拍板</h3>
-        <ul>
-          <li><strong>双重一手依据硬门槛</strong>：任何 <span class="inline-code">High Risk</span> 必须附合法 <span class="inline-code">http(s)://</span> URL 或经校验的完整国内证据卡，两者皆缺时 <span class="inline-code">merge_audit_verdicts.py</span> 代码强制降级为 <span class="inline-code">Needs Review</span>。</li>
-          <li><strong>低曝光普通人公平原则</strong>：中小机构或一线从业者报道少且无负面必须定为 <span class="inline-code">Pass</span>（标 <span class="inline-code">low_footprint: true</span>），严禁因曝光少而扣分。</li>
-          <li><strong>重名双锚点锁定 &amp; 噪音排除</strong>：负面线索必须匹配 ≥ 2 个独立身份锚点才归因；跨国官网的国家下拉菜单绝不误报；国内企业作为原告维权或单篇未印证社媒吐槽严禁直接判高风险。</li>
-          <li><strong>Group A / B 极简拍板</strong>：导出报告自动将待复核分为默许放行组 A 与二选一拍板组 B；负责人只需回复一句 <span class="inline-code">Group A 全放；PER-0004 选 B，ORG-0007 选 A</span> 即可结案。</li>
-        </ul>
-      </article>
-
-      <!-- Chapter 03 -->
-      <article class="guide-chapter" id="ch-reach">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 03 · STAGE 3 · CARE-REACH</div>
-            <h2>Stage 3：care-reach 高信任多渠道破冰起草</h2>
-          </div>
-          <span class="pill-badge sage">Strictly Draft-Only</span>
-        </div>
-        <p>融合经典关系破冰原则与实证回复率共识，严守「先变暖再开口、首触只赚回复不硬推、1–2 真锚点 + 1 真问题、手机一屏可读、兴趣型 CTA + 体面退路」六大不变量。</p>
-
-        <h3>3.1 六大海内外渠道限额与风控矩阵</h3>
-        <div class="table-card" style="box-shadow:none; margin:14px 0 18px;">
-          <div class="table-scroll">
-            <table class="atelier-table">
-              <thead>
-                <tr>
-                  <th>渠道键</th>
-                  <th>适用场景</th>
-                  <th>长度硬上限</th>
-                  <th>预热要求</th>
-                  <th>首触绝对禁区</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="stage-code">email_direct</span></td>
-                  <td>极简冷邮件（科技/常规商务）</td>
-                  <td>EN ≤ 135 词 / ZH ≤ 260 字</td>
-                  <td>可选</td>
-                  <td>PDF 附件、日历链接、HTML 营销海报、超过 1 个外链</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">email_formal</span></td>
-                  <td>正式机构邀约信（学者/媒体/基金会）</td>
-                  <td>EN ≤ 260 词 / ZH ≤ 480 字</td>
-                  <td>优先熟人转介</td>
-                  <td>浮夸广告腔、情绪绑架、不透明的时间与性质条件</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">linkedin</span></td>
-                  <td>LinkedIn（连接附言 + 首条私信）</td>
-                  <td>附言 ≤ 280 字符；私信 ≤ 65 词</td>
-                  <td>强烈推荐</td>
-                  <td>通过好友后秒发长篇推销文案</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">x_dm / instagram_dm</span></td>
-                  <td>X &amp; Instagram 私信</td>
-                  <td>EN ≤ 50 词 / ZH ≤ 110 字</td>
-                  <td>必做（3-2-1 / 回 Story）</td>
-                  <td>公文腔称谓、首条塞外链或合作报价单</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">xiaohongshu_dm / douyin_dm</span></td>
-                  <td>小红书 / 抖音 / B 站</td>
-                  <td>ZH ≤ 120 字</td>
-                  <td>必做（先查简介指定商务入口）</td>
-                  <td>首条发微信号、手机号、二维码或外链（触发平台限流）</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">wechat</span></td>
-                  <td>微信好友验证 &amp; 首次私聊</td>
-                  <td>验证 ≤ 30 字；首聊 ≤ 160 字</td>
-                  <td>写明共同来源或公开入口</td>
-                  <td>空白验证、只发“在吗”、500 字小作文、60 秒长语音</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="terminal-card">
-          <div class="terminal-bar">
-            <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>BASH // AUDIT GATE &amp; ANTI-BLAST LINTER</span>
-            <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
-          </div>
-          <div class="terminal-body"># 1. 背调与全局 DNC 双重门控准入（拦截 High Risk、未拍板项与全局退出名单）
-python3 care-reach/scripts/prepare_reach_brief.py \
-  --audit workspace/audit_run/final_verdicts.json \
-  --curate workspace/curate_output/curated_batch.csv \
-  --output workspace/reach_run/reach_queue.json
-
-# 2. 运行 6 项质检（全局 DNC、锚点 URL+原句硬门槛、反 AI 味与跨稿雷同度审计），导出人工终审包
-python3 care-reach/scripts/lint_outreach_drafts.py \
-  --input workspace/reach_run/drafts_raw.json \
-  --profile workspace/reach_profile.yaml \
-  --output-dir workspace/reach_run/deliverables \
-  --max-similarity 0.72 \
-  --strict</div>
-        </div>
-      </article>
-
-      <!-- Chapter 04 -->
-      <article class="guide-chapter" id="ch-engage">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 04 · STAGE 4 · CARE-ENGAGE</div>
-            <h2>Stage 4：care-engage 双向跟进、草稿教练与上游回流</h2>
-          </div>
-          <span class="pill-badge sage">v1.5 Released</span>
-        </div>
-        <p><strong>care-engage</strong> 将首触之后的关系经营沉淀为四项代码级纪律，并与 Stage 1 形成 <span class="inline-code">C → A → R → E → C</span> 复盘闭环：</p>
-        <ul>
-          <li><strong>判读与起草分离 + 严格输入校验</strong>：高语境模糊回复先屏蔽我方愿望盲判原话再起草；非法状态（如误写 <span class="inline-code">opt_out</span>）、缺失日期或非法承诺人直接报退出码 2，绝不静默排入跟进队列。</li>
-          <li><strong>跨项目全局退出锁 + 可配置上限</strong>：读取 <span class="inline-code">engage_config.yaml</span> 动态控制渠道跟进次数；到达上限自动转体面收尾并归档；任何 <span class="inline-code">hard_opt_out</span> 同步写入 <span class="inline-code">~/.care/do_not_contact.json</span>，跨项目拦截。</li>
-          <li><strong>原文承诺台账 + 信任公式草稿教练</strong>：无 <span class="inline-code">source_quote</span> 的对方口头客套标记为未核实；支持用《The Trusted Advisor》信任公式点评用户自写草稿。</li>
-          <li><strong>回流 Stage 1 校准画像</strong>：自动输出 <span class="inline-code">curate_feedback_summary.md</span>，汇总婉拒归因、渠道真实响应率与热转介线索池。</li>
-        </ul>
-        <div class="terminal-card" style="margin-top:16px;">
-          <div class="terminal-bar">
-            <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>BASH // CARE-ENGAGE PIPELINE &amp; DATA PURGE</span>
-            <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
-          </div>
-          <div class="terminal-body"># 1. 读取 engage_config.yaml 更新台账、同步全局 DNC，生成承诺预警、今日待办与上游回流摘要
-python3 care-engage/scripts/update_relationship_ledger.py \
-  --config workspace/engage_config.yaml \
-  --ledger workspace/engage_run/relationship_ledger.json \
-  --updates workspace/engage_run/latest_updates.json \
-  --output-dir workspace/engage_run
-
-# 2. 运行 6 项反催促、全局 DNC、防复制粘贴与单请求质检，导出人工终审包
-python3 care-engage/scripts/lint_followup_drafts.py \
-  --input workspace/engage_run/followup_drafts_raw.json \
-  --ledger workspace/engage_run/relationship_ledger.json \
-  --config workspace/engage_config.yaml \
-  --output-dir workspace/engage_run/deliverables \
-  --strict
-
-# 3. 响应数据删除请求或清理过期档案（先加 --dry-run 演练，默认保留最小 DNC 拦截条目）
-python3 care-engage/scripts/purge_entity.py \
-  --workspace workspace/ \
-  --email target@example.org \
-  --dry-run</div>
-        </div>
-      </article>
-
-      <!-- Chapter 05 -->
-      <article class="guide-chapter" id="ch-customize">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 05 · CUSTOMIZATION &amp; TEAM ROLLOUT</div>
-            <h2>深度二次定制与团队隐私隔离指南</h2>
-          </div>
-          <span class="pill-badge terra">Zero Code Changes</span>
-        </div>
-        <p>日常业务迁移主要只需调整 <span class="inline-code">workspace/</span> 中的 4 份 YAML，通常无需分叉或修改 Skill 源码。</p>
-
-        <h3>5.1 零代码扩展行业专属风险包（custom_packs）</h3>
-        <p>如涉及医疗合规、金融持牌资质或供应链 ESG 核查，直接在 <span class="inline-code">workspace/audit_config.yaml</span> 末尾追加 <span class="inline-code">custom_packs</span> 段落，Agent 在 Pass 1 与 Pass 2 会自动纳入核查：</p>
-        <div class="terminal-card" style="margin:12px 0 18px;">
-          <div class="terminal-bar">
-            <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>YAML // WORKSPACE/AUDIT_CONFIG.YAML</span>
-            <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
-          </div>
-          <div class="terminal-body">custom_packs:
-  - id: "pack_fintech_licensing"
-    title: "金融持牌与反洗钱合规包"
-    focus_signals:
-      - "是否在目标司法辖区持有有效金融业务牌照（FCA / MAS / SEC / 境内持牌）"
-      - "近 5 年是否因反洗钱（AML）或客户资金隔离违规受到监管处罚"
-    primary_sources:
-      - "FCA Register (register.fca.org.uk)"
-      - "MAS Financial Institutions Directory"
-      - "国家金融监督管理总局行政处罚公开信息"</div>
-        </div>
-
-        <h3>5.2 新增区域数据源适配器与团队暗号</h3>
-        <ul>
-          <li><strong>扩展新地区适配器</strong>：在 <span class="inline-code">references/adapters/</span> 中复制 <span class="inline-code">overseas_open_web.md</span> 新建如 <span class="inline-code">jp_platforms.md</span>，写清当地工商登记库与重名规则，直接复用现有 13 个脚本。</li>
-          <li><strong>团队专属禁用词与暗号</strong>：将团队反感的套话加入 <span class="inline-code">reach_profile.yaml</span> 的 <span class="inline-code">forbidden_phrases</span>，传入 <span class="inline-code">--profile</span> 即自动拦截；在项目 <span class="inline-code">AGENTS.md</span> 中可定义一句话内部触发口令。</li>
-        </ul>
-
-        <div class="guide-callout">
-          <strong>团队隐私隔离红线：</strong><span class="inline-code">care-crm-skills/.gitignore</span> 已默认忽略 <span class="inline-code">workspace/</span>、<span class="inline-code">output/</span>、<span class="inline-code">data/</span> 及非模板表格文件。请始终把「开源 Skill 目录」与「真实业务名单目录」物理隔离，严禁将真实名单提交至公开仓库。
-        </div>
-      </article>
-
-      <!-- Chapter 06 -->
-      <article class="guide-chapter" id="ch-scripts">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 06 · CLI REFERENCE</div>
-            <h2>全部 13 个零依赖 Python 脚本速查表</h2>
-          </div>
-          <span class="pill-badge sage">Python 3.9+ Stdlib</span>
-        </div>
-        <p>所有脚本裸 <span class="inline-code">python3</span> 即可运行并默认导出 Excel 双击不乱码的 UTF-8-SIG <span class="inline-code">.csv</span> 与 Markdown 报告；环境装有 <span class="inline-code">openpyxl</span> 时自动额外产出多 Sheet 美化 <span class="inline-code">.xlsx</span>。</p>
-
-        <div class="table-card" style="box-shadow:none; margin:14px 0 18px;">
-          <div class="table-scroll">
-            <table class="atelier-table">
-              <thead>
-                <tr>
-                  <th>阶段</th>
-                  <th>脚本文件名</th>
-                  <th>核心职责与常用参数</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="stage-code">Curate</span></td>
-                  <td><span class="inline-code">dedup_list.py</span></td>
-                  <td>三层归一化去重（精确名 / 域名邮箱 / 模糊比对 <span class="inline-code">--fuzzy-threshold 0.86</span>），支持比对 <span class="inline-code">--existing</span> 主表。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Curate</span></td>
-                  <td><span class="inline-code">export_sourcing_table.py</span></td>
-                  <td>执行 7 项硬质检（必填项、URL、邮箱来源审计、零重复键），<span class="inline-code">--strict</span> 默认 0 Error 才放行导出。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Curate</span></td>
-                  <td><span class="inline-code">handoff_to_audit.py</span></td>
-                  <td>自动剥离推荐理由、优先级、标签与备注等主观偏置列，输出盲测输入 <span class="inline-code">blind_handoff.json</span>。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Audit</span></td>
-                  <td><span class="inline-code">normalize_audit_input.py</span></td>
-                  <td>归一化 CSV/XLSX/JSON 输入，自动抽取个人关联机构并按 <span class="inline-code">--shard-size 15</span> 分片。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Audit</span></td>
-                  <td><span class="inline-code">ingest_evidence_cards.py</span></td>
-                  <td>校验并去偏置清洗国内封闭平台结构化证据卡（JSON/CSV/MD/XLSX），挂载至盲测分片。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Audit</span></td>
-                  <td><span class="inline-code">triage_and_anonymize.py</span></td>
-                  <td>支持单模型（<span class="inline-code">single-pass</span>）与多模型（<span class="inline-code">multi</span>）分流：一致 Pass 直出，分歧项去标识乱序并封存密钥。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Audit</span></td>
-                  <td><span class="inline-code">merge_audit_verdicts.py</span></td>
-                  <td>合并终判并执行机构高风险联动传导 + 双重一手依据硬门槛（缺依据自动降级为 Needs Review）。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Audit</span></td>
-                  <td><span class="inline-code">export_audit_deliverables.py</span></td>
-                  <td>导出全量/待复核 CSV、可选多 Sheet XLSX 与含 Group A/B 拍板卡的 <span class="inline-code">audit_report.md</span>。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Reach</span></td>
-                  <td><span class="inline-code">prepare_reach_brief.py</span></td>
-                  <td>强制背调门控与跨项目全局 DNC 拦截，统一使用稳定 <span class="inline-code">entity_uid</span>，分配推荐渠道与锚点证据槽位。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Reach</span></td>
-                  <td><span class="inline-code">lint_outreach_drafts.py</span></td>
-                  <td>6 项反 AI 味与反群发质检（含全局 DNC 拦截、引用作品的 <span class="inline-code">anchor_source_url</span>+<span class="inline-code">anchor_quote</span> 硬门槛与 <span class="inline-code">--max-similarity 0.72</span>）。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Engage</span></td>
-                  <td><span class="inline-code">update_relationship_ledger.py</span></td>
-                  <td>读取 <span class="inline-code">--config engage_config.yaml</span>，非法输入直接报错退出；同步全局 DNC，输出原文承诺预警、今日待办与 <span class="inline-code">curate_feedback_summary.md</span>。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Engage</span></td>
-                  <td><span class="inline-code">lint_followup_drafts.py</span></td>
-                  <td>读取 <span class="inline-code">--config</span> 与全局 DNC，拦截催促词、复制粘贴重复跟进、国内导流及多问号高回复成本草稿。</td>
-                </tr>
-                <tr>
-                  <td><span class="stage-code">Data Hygiene</span></td>
-                  <td><span class="inline-code">purge_entity.py</span></td>
-                  <td>按 <span class="inline-code">--entity-uid</span> / 姓名 / 邮箱一键擦除本地工作区全部 JSON/CSV 记录（默认保留最小 DNC 拦截条目防误重发）。</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="terminal-card">
-          <div class="terminal-bar">
-            <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>BASH // OPTIONAL EXCEL ENHANCEMENT</span>
-            <button class="dark-copy-btn code-copy-btn" type="button">复制</button>
-          </div>
-          <div class="terminal-body"># 可选安装 openpyxl（一次安装，相关导出脚本自动增出多 Sheet .xlsx）
-pip install openpyxl
-
-# 一键跑通全套 4 阶段端到端虚构冒烟测试：
-python3 care-crm-skills/examples/run_smoke_test.py</div>
-        </div>
-      </article>
-
-      <!-- Chapter 07 -->
-      <article class="guide-chapter" id="ch-faq">
-        <div class="ch-head">
-          <div>
-            <div class="ch-tag">CHAPTER 07 · TROUBLESHOOTING &amp; FAQ</div>
-            <h2>高频问题与排障 FAQ（10 问）</h2>
-          </div>
-          <span class="pill-badge muted">10 Q&amp;As</span>
-        </div>
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary>1. 我只有 1 个模型（比如只用 ChatGPT Desktop Codex），用 CARE 背调会不会不准？</summary>
-            <div class="faq-body">可用。Tier 1「单模型双轮隔离」将流程拆为 Pass 1（纯收集一手公开事实与 URL、严禁定高风险）和 Pass 2（怀疑论视角逐条验真排重名），再叠加代码级一手依据硬门槛。<strong>注意</strong>：如果在同一对话里连续运行，模型仍能看到自己前文推理，隔离强度偏弱；宿主支持子任务时，建议让 Pass 2 在独立新上下文中执行以获得真正隔离。</div>
-          </details>
-          <details class="faq-item">
-            <summary>2. 为什么必须把 Curate 和 Audit 拆成两阶段并运行 handoff_to_audit.py？</summary>
-            <div class="faq-body">同一对话里刚夸完某人“强烈推荐邀请”，紧接着去背调会让模型产生确认偏误、淡化风险线索。交接脚本把所有评价性字段彻底删掉，只留客观身份锚点，确保背调真正中立。</div>
-          </details>
-          <details class="faq-item">
-            <summary>3. 国内微信公众号、视频号或小红书搜不到全文怎么办？</summary>
-            <div class="faq-body">不要试图强行绕过登录或验证码。按 <span class="inline-code">domestic_platforms</span> 采审分离协议：B 层使用本人已登录浏览器读公开页（遇验证手动通过，<strong>同时注意保持低频人工节奏，留意各平台服务条款与账号限流/封禁风险</strong>），C 层用第 2 章两套中性提示词回收客观事实，落盘证据卡后跑 <span class="inline-code">ingest_evidence_cards.py</span> 即可满足一手依据硬门槛。</div>
-          </details>
-          <details class="faq-item">
-            <summary>4. 未跑 care-audit 直接运行 prepare_reach_brief.py 报错怎么办？</summary>
-            <div class="faq-body">这是有意设计的背调门控护栏。若名单已通过你的线下合规审核，显式传入 <span class="inline-code">--input your_list.csv --skip-audit-gate</span> 确认跳过即可。</div>
-          </details>
-          <details class="faq-item">
-            <summary>5. 为什么 care-reach 绝不提供自动发邮件或自动发私信功能？</summary>
-            <div class="faq-body">贯彻 <em>Use Agents to scale care, not spam</em>：自动群发既破坏高信任定位，也极易触发邮箱退信进垃圾箱与社媒封号。Agent 把研究、锚点、预热与反 AI 味质检做到位，最后一步永远由真人扫一眼亲手发出。</div>
-          </details>
-          <details class="faq-item">
-            <summary>6. lint_outreach_drafts.py 报“跨稿雷同度超标”怎么处理？</summary>
-            <div class="faq-body">说明多条草稿结构过于像套模板。让 Agent 回到 Step 3 为超标对象各自补足 1–2 个独特的近期作品/观点锚点并重写开头与提问；若确属格式高度统一的正式机构通函，可按需把 <span class="inline-code">--max-similarity</span> 调宽至 <span class="inline-code">0.80</span>。</div>
-          </details>
-          <details class="faq-item">
-            <summary>7. 没装 openpyxl，或者 Windows Excel 双击 CSV 乱码怎么办？</summary>
-            <div class="faq-body">无 <span class="inline-code">openpyxl</span> 时所有脚本自动静默降级、正常产出 <span class="inline-code">.csv</span> 与 <span class="inline-code">.md</span>；且全部 CSV 默认采用带 BOM 的 <span class="inline-code">UTF-8-SIG</span> 编码，Windows Excel 与 macOS Numbers 双击均无乱码。</div>
-          </details>
-          <details class="faq-item">
-            <summary>8. 存量表格里很多人的邮箱一直留空正常吗？</summary>
-            <div class="faq-body">完全正常，这说明「反猜测邮箱」红线正在保护你的发件域名信誉。查看同行的 <span class="inline-code">contact_url</span>（官方表单、投稿页或社媒主页），Stage 3 会自动分流至对应社媒或官方入口。</div>
-          </details>
-          <details class="faq-item">
-            <summary>9. 如果对方明确要求删除全部资料并永不再联系，怎么操作？</summary>
-            <div class="faq-body">将对方状态记为 <span class="inline-code">hard_opt_out</span> 跑一次 <span class="inline-code">update_relationship_ledger.py</span> 即可写入跨项目全局退出名单 <span class="inline-code">~/.care/do_not_contact.json</span>；随后运行 <span class="inline-code">purge_entity.py --workspace ./workspace --email ...</span> 即可清理本地工作区档案，并默认保留最小防误触拦截条目。</div>
-          </details>
-          <details class="faq-item">
-            <summary>10. 在线定制工作台填写的业务信息会上传到云端吗？</summary>
-            <div class="faq-body">完全不会。本网站为纯静态 HTML/CSS/JS，零后端、零数据库、零上报。所有 YAML 序列化与 <span class="inline-code">.zip</span> 打包 100% 在你的本地浏览器内存中完成。</div>
-          </details>
-        </div>
-        <div style="margin-top:20px;">
-          <a class="btn btn-primary" href="./index.html#workbench">回到在线定制工作台，一键生成 4 份 YAML 配置 →</a>
-        </div>
-      </article>
+  <main class="card">
+    <div class="seal" aria-hidden="true">C</div>
+    <h1>CARE 模型实战与定制指导手册已迁移至正式官网</h1>
+    <p>正在为你自动跳转到 <strong>www.yizhengyuan.space/care/guide</strong>。如果浏览器未自动跳转，请点击下方按钮。</p>
+    <a class="btn" href="https://www.yizhengyuan.space/care/guide">立即阅读指导手册 →</a>
+    <div class="links">
+      <a href="https://www.yizhengyuan.space/care">CARE 模型官网</a>
+      <a href="https://www.yizhengyuan.space/">衣正元主页</a>
     </div>
   </main>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-inner">
-        <div>
-          <strong>CARE Model 实战与定制指导手册</strong> · <span class="inline-code">care-crm-skills v1.5</span> · MIT License
-        </div>
-        <div class="footer-links">
-          <a href="./index.html">CARE 首页</a>
-          <a href="./index.html#workbench">在线定制工作台</a>
-          <a href="https://github.com/yizhengyuan/yzy-skills/tree/main/care-crm-skills" target="_blank" rel="noopener">GitHub 源码</a>
-          <a href="../">落纸 · luozhi</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="./guide.js?v=1.5"></script>
 </body>
 </html>
