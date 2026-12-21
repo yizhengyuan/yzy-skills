@@ -47,6 +47,7 @@ CSV_COLUMNS = [
     "org_propagation_note",
     "qa_downgrade_reason",
     "evidence_urls",
+    "evidence_refs",
     "decision_source",
 ]
 
@@ -81,6 +82,19 @@ def parse_simple_config(path: Path | None) -> dict[str, Any]:
     return cfg
 
 
+def format_evidence_refs(refs: list[Any]) -> str:
+    parts: list[str] = []
+    for ref in refs or []:
+        if isinstance(ref, dict):
+            cid = ref.get("card_id") or "CARD"
+            plat = ref.get("platform") or "platform"
+            shot = ref.get("screenshot_ref") or ref.get("source_url") or ""
+            parts.append(f"{cid} [{plat}: {shot}]" if shot else f"{cid} [{plat}]")
+        else:
+            parts.append(str(ref))
+    return " | ".join(parts)
+
+
 def flatten_row(rec: dict[str, Any]) -> dict[str, str]:
     return {
         "audit_id": str(rec.get("audit_id") or ""),
@@ -101,6 +115,7 @@ def flatten_row(rec: dict[str, Any]) -> dict[str, str]:
         "org_propagation_note": str(rec.get("org_propagation_note") or ""),
         "qa_downgrade_reason": str(rec.get("qa_downgrade_reason") or ""),
         "evidence_urls": " | ".join(rec.get("evidence_urls") or []),
+        "evidence_refs": format_evidence_refs(rec.get("evidence_refs") or []),
         "decision_source": str(rec.get("decision_source") or ""),
     }
 
@@ -206,8 +221,8 @@ def build_markdown_report(title: str, summary: dict[str, Any], records: list[dic
         f"| Total Audited Entities (`org` / `person`) | **{summary.get('total', 0)}** ({summary.get('org_count', 0)} / {summary.get('person_count', 0)}) |",
         f"| **Pass** | {summary.get('pass', 0)} (incl. {summary.get('low_footprint_pass', 0)} low-footprint) |",
         f"| **Needs Review** (Group A / Group B) | {summary.get('needs_review', 0)} ({summary.get('needs_review_group_a', 0)} / {summary.get('needs_review_group_b', 0)}) |",
-        f"| **High Risk** (Primary-URL verified) | {summary.get('high_risk', 0)} |",
-        f"| QA Safeguards Triggered (URL Downgrades / Org Escalations) | {summary.get('primary_url_downgrades', 0)} / {summary.get('org_propagated_escalations', 0)} |",
+        f"| **High Risk** (Primary-evidence verified) | {summary.get('high_risk', 0)} |",
+        f"| QA Safeguards Triggered (Evidence Downgrades / Org Escalations) | {summary.get('primary_evidence_downgrades', summary.get('primary_url_downgrades', 0))} / {summary.get('org_propagated_escalations', 0)} |",
         "",
     ]
 
@@ -229,6 +244,14 @@ def build_markdown_report(title: str, summary: dict[str, Any], records: list[dic
                 lines.append("- **Primary Evidence URLs**:")
                 for u in r["evidence_urls"]:
                     lines.append(f"  - {u}")
+            if r.get("evidence_refs"):
+                lines.append("- **Verified Domestic Evidence Cards**:")
+                for c in r["evidence_refs"]:
+                    if isinstance(c, dict):
+                        proof = c.get("screenshot_ref") or c.get("source_url") or "archived"
+                        lines.append(f"  - `{c.get('card_id', 'CARD')}` ({c.get('platform', '')} · {c.get('account_or_entity_name', '')} · {c.get('captured_at', '')}): {c.get('excerpt', '')} [{proof}]")
+                    else:
+                        lines.append(f"  - `{c}`")
             lines.append("")
 
     # Section 3: Rapid Binary Review
@@ -255,7 +278,9 @@ def build_markdown_report(title: str, summary: dict[str, Any], records: list[dic
                 lines.append(f"- **Option A**: {opts.get('option_a') or 'Proceed conditionally (document scope boundaries).'}")
                 lines.append(f"- **Option B**: {opts.get('option_b') or 'Defer or exclude from this batch.'}")
                 if r.get("evidence_urls"):
-                    lines.append(f"- **Evidence**: {' | '.join(r['evidence_urls'][:3])}")
+                    lines.append(f"- **Evidence URLs**: {' | '.join(r['evidence_urls'][:3])}")
+                if r.get("evidence_refs"):
+                    lines.append(f"- **Evidence Cards**: {format_evidence_refs(r['evidence_refs'][:3])}")
                 lines.append("")
 
         lines.append("### Group A — Conditional Clearance (Batch Approve Unless Objected)")

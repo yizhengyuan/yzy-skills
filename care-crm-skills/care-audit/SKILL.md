@@ -1,19 +1,21 @@
 ---
 name: care-audit
 description: >
-  Engine-agnostic overseas due diligence and background-verification skill
-  (Stage 2 of CARE: Curate -> Audit -> Reach -> Engage). Automatically adapts to
-  the user's available models: Tier 1 Single-Model Two-Pass Isolation (ideal for
-  ChatGPT Desktop Codex / single-agent users), Tier 2 Dual-Model Cross-Check, or
-  Tier 3 Multi-Model Blind + Double-Blind Arbitration. Supports 3 core risk
-  dimensions plus 4 pluggable risk packs, strict primary-URL verification,
+  Engine-agnostic due diligence and background-verification skill (Stage 2 of
+  CARE: Curate -> Audit -> Reach -> Engage) supporting both Overseas Open-Web
+  (`overseas_open_web`) and Domestic Platforms (`domestic_platforms` with
+  Capture-vs-Audit evidence cards) adapters. Automatically adapts to available
+  models: Tier 1 Single-Model Two-Pass Isolation (ideal for ChatGPT Desktop
+  Codex), Tier 2 Dual-Model Cross-Check, or Tier 3 Multi-Model Blind +
+  Double-Blind Arbitration. Supports 3 core risk dimensions plus 5 pluggable
+  risk packs, primary evidence hard gate (URL or verified Evidence Card),
   anti-false-positive calibration, rapid binary review, and zero-dependency
   CSV/Excel/Markdown exports.
 ---
 
-# CARE — Audit（引擎自适应海外背景核查与风险研判）
+# CARE — Audit（引擎自适应背景核查与风险研判 · 海外/国内双适配器）
 
-`care-audit` 是 **CARE** 框架的第二阶段，面向海外公开网络与权威注册库执行**客观、可溯源、防误杀**的背景调查与风险分级。
+`care-audit` 是 **CARE** 框架的第二阶段，支持**海外公开网络（`overseas_open_web`）**与**国内平台采审分离（`domestic_platforms`）**双适配器，执行**客观、可溯源、防误杀**的背景调查与风险分级。
 
 本 Skill 的核心特性是**不绑定特定厂商或多个外部模型**：无论你只有 1 个模型（如仅使用 ChatGPT Desktop 的 Codex 模式），还是拥有 2 个或 3 个以上独立模型，都能自动匹配对应的防偏置执行档位。
 
@@ -23,7 +25,7 @@ description: >
 
 1. **盲测零偏置输入**：不读取上游推荐理由、VIP 标签、优先级或内部好恶备注；先通过 `normalize_audit_input.py` 清洗输入并拆分机构与个人。
 2. **先机构、后个人（Org-First）**：先核查名单中涉及的所属机构/雇主/主办方，再核查个人；机构级高风险会自动同步给关联个人记录，避免漏判与重复检索。
-3. **一手链接硬门槛（Primary-URL Hard Gate）**：任何 `High Risk`（高风险）判定**必须**附带至少 1 条真实可核验的一手公开 URL（官方注册库、制裁公告、司法/监管文件、本人或机构官方声明、权威主流媒体报道）。没有一手链接支撑的传闻、聚合站摘要或模型记忆**严禁**定为 `High Risk`，最高仅可定为 `Needs Review` 并标注 `unverified`。
+3. **一手依据硬门槛（Primary Evidence Hard Gate）**：任何 `High Risk`（高风险）判定**必须**附带至少 1 条真实可核验的 **一手公开 URL**（海外与开放网适用）或至少 1 张经 `ingest_evidence_cards.py` 校验通过的 **完整结构化采集证据卡**（专用于微信视频号/App 笔记/企查查导出页等国内封闭平台，须含平台、主体名、采集时间、原文摘录及截图或链接留底）。两者皆缺的传闻或模型记忆**严禁**定为 `High Risk`，脚本将强制降级为 `Needs Review`。
 4. **反误杀校准（Anti-False-Positive Calibration）**：严守低曝光普通人不歧视、重名双锚点排除、网站国家下拉框防误报三条硬规则（详见 [`references/verdict_standards.md`](./references/verdict_standards.md)）。
 
 ---
@@ -40,11 +42,13 @@ description: >
    - **Tier 3 — 多模型盲跑 + 双盲仲裁**：用户具备 3 个及以上独立模型时，多路并行盲跑 → 去模型标识乱序 → 仅对分歧或风险命中项做双盲仲裁。
 2. **风险核查维度**（详见 [`references/risk_packs.md`](./references/risk_packs.md)）：
    - **3 项必选核心维度**（默认始终开启）：身份与主体核验 / 商业法律与监管合规 / 公众声誉与重大争议。
-   - **4 套可插拔场景风险包**（按需勾选 0–4 项，或补充自定义口径）：
+   - **5 套可插拔场景风险包**（按需勾选 0–5 项，或补充自定义口径）：
      - `pack_brand_safety`（商业品牌安全与合作冲突）
      - `pack_cross_border`（跨境与公共事务合规——完全中性，按用户自身合规清单配置）
      - `pack_academic_integrity`（学术诚信与机构资质）
      - `pack_nonprofit_governance`（非营利组织与资助透明度）
+     - `pack_domestic_compliance`（国内商事信用与内容合规——适配 `domestic_platforms`）
+3. **数据源适配器**：按待审主体地域选择 `overseas_open_web`（[`references/adapters/overseas_open_web.md`](./references/adapters/overseas_open_web.md)）、`domestic_platforms`（[`references/adapters/domestic_platforms.md`](./references/adapters/domestic_platforms.md)）或 `dual`（双轨并用）。
 
 可参考 [`templates/audit_config.example.yaml`](./templates/audit_config.example.yaml) 保存至 `workspace/audit_config.yaml`。
 
@@ -64,9 +68,21 @@ python3 ./scripts/normalize_audit_input.py \
 - 从个人记录的 `organization` 字段中自动抽取未重复的关联机构，补充到 `blind_orgs.json` 并建立 `linked_org_audit_id` 关联，便于先审机构、后审个人；
 - 按 `--shard-size` 自动分片，防止大批量名单撑爆上下文。
 
+### Step 2.5（国内封闭平台可选）：导入「采审分离」结构化证据卡
+
+若本次启用 `domestic_platforms` 或 `dual` 适配器，且已通过授权浏览器或人工速查回收了微信公众号、视频号、小红书或企查查等封闭源事实，先运行证据卡校验与挂载脚本（剥离任何主观评判字段，确保盲测中立）：
+
+```bash
+python3 ./scripts/ingest_evidence_cards.py \
+  --cards workspace/domestic_cards.json \
+  --manifest workspace/audit_run/input/manifest.json \
+  --output workspace/audit_run/evidence_bundle.json \
+  --attach-shards workspace/audit_run/input/shards_with_evidence
+```
+
 ### Step 3：按选定档位执行检索与验真
 
-严格按照 [`references/adaptive_engines.md`](./references/adaptive_engines.md) 与数据源适配器 [`references/adapters/overseas_open_web.md`](./references/adapters/overseas_open_web.md) 执行：
+严格按照 [`references/adaptive_engines.md`](./references/adaptive_engines.md) 与已选数据源适配器（海外 [`overseas_open_web.md`](./references/adapters/overseas_open_web.md) / 国内 [`domestic_platforms.md`](./references/adapters/domestic_platforms.md)）执行：
 
 - **先跑 `blind_orgs` 分片，再跑 `blind_people` 分片**；
 - **Tier 1（单模型双轮隔离）**：
@@ -103,12 +119,13 @@ python3 ./scripts/merge_audit_verdicts.py \
   --auto-passed workspace/audit_run/triage/auto_passed.json \
   --decisions workspace/audit_run/triage/arbitration_decisions.json \
   --sealed-key workspace/audit_run/triage/sealed_key.json \
+  --evidence-bundle workspace/audit_run/evidence_bundle.json \
   --output workspace/audit_run/final_verdicts.json
 ```
 
 脚本内置两项硬保险：
 1. **机构先审联动**：若个人所关联机构被判 `High Risk`，自动为该个人附加机构风险联动警告并将 `Pass` 提升为至少 `Needs Review`（默认开启，可通过参数调整）；
-2. **一手链接硬门槛**：若任意记录最终定级为 `High Risk` 但 `evidence_urls` 中缺少合法 `http(s)://` 链接，脚本强制将其降级为 `Needs Review` 并写入 `qa_downgrade_reason: "missing_primary_url_for_high_risk"`，彻底杜绝无源定罪。
+2. **一手依据硬门槛**：若任意记录最终定级为 `High Risk` 但既缺少合法 `http(s)://` 链接、又缺少经校验的完整结构化证据卡（`evidence_refs`），脚本强制将其降级为 `Needs Review` 并写入 `qa_downgrade_reason: "missing_primary_evidence_for_high_risk"`，彻底杜绝无源定罪。
 
 ### Step 6：导出通用交付件与极简复核清单
 

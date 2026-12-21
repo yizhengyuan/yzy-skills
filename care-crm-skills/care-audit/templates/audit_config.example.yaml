@@ -2,6 +2,10 @@
 # Copy this file to workspace/audit_config.yaml and customize for your project.
 
 project_name: "European Urban Timber & Climate Architecture Forum (Example)"
+# Adapter selection:
+#   "overseas_open_web"   -> Overseas public registries, sanctions, academic & mainstream press
+#   "domestic_platforms"  -> Domestic official credit/court registries + Capture-vs-Audit evidence cards
+#   "dual"                -> Both overseas and domestic adapters combined
 adapter: "overseas_open_web"
 
 # Execution engine tier:
@@ -22,6 +26,7 @@ enabled_risk_packs:
   - "pack_academic_integrity"
   # - "pack_cross_border"
   # - "pack_nonprofit_governance"
+  # - "pack_domestic_compliance"
 
 # Optional project-specific compliance notes (kept neutral and explicit)
 custom_red_lines:
@@ -35,7 +40,7 @@ org_propagation:
 
 # Evidence & anti-false-positive policies
 policies:
-  require_primary_url_for_high_risk: true
+  require_primary_evidence_for_high_risk: true  # Valid http(s) URL or verified structured Evidence Card
   low_footprint_fairness: true
   namesake_min_anchors: 2
   ignore_website_country_dropdowns: true

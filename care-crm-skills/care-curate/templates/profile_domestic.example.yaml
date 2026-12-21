@@ -1,0 +1,51 @@
+# CARE Curate — Domestic Project Profile Example (100% Synthetic Placeholder)
+# Copy this file to workspace/project_profile.yaml and replace with your own real project details.
+
+project_name: "可持续家居与环保材料内容生态合作（虚构示例）"
+goal: "在国内内容平台与设计产业生态中，拓展专注环保材料、低碳建筑与生活方式的优质品牌机构、设计工作室与垂类创作者。"
+adapter: "domestic_platforms"
+
+geography:
+  primary_regions:
+    - "中国大陆（重点：上海、杭州、深圳、北京、成都）"
+  languages:
+    - "简体中文"
+
+target_scope:
+  entity_types:
+    - "org"
+    - "person"
+  tracks:
+    - name: "赛道 1 — 环保材料与可持续设计工作室"
+      quota: 15
+      focus: "有自主研发或落地案例的独立设计机构、材料实验室与可持续家居品牌。"
+    - name: "赛道 2 — 小红书 / B 站 / 公众号垂类创作者"
+      quota: 15
+      focus: "近 6 个月稳定更新空间改造、旧物再造或环保测评的长图文/中长视频创作者。"
+    - name: "赛道 3 — 行业协会、高校设计院与线下展陈空间"
+      quota: 10
+      focus: "主办过可持续设计展、绿色建材论坛的公共机构与行业社群。"
+
+exclusions:
+  - "纯低价带货、无原创内容沉淀的纯营销号"
+  - "近 12 个月已停更或工商已注销的主体"
+  - "已在 workspace/existing_master.csv 中建档的合作方"
+
+golden_seeds:
+  - name: "星云木作设计实验室（虚构示例）"
+    entity_type: "org"
+    url: "https://example.org/nebula-wood-lab"
+    why_good_fit: "长期公开分享再生木材工艺案例，小红书与公众号内容专业度高。"
+  - name: "青禾可持续生活志（虚构示例）"
+    entity_type: "org"
+    url: "https://example.org/qinghe-journal"
+    why_good_fit: "独立设计媒体，持续报道国内低碳建筑与环保材料实践。"
+
+contact_policy:
+  allow_guessed_emails: false
+  collect_private_phone_numbers: false
+  preferred_channels:
+    - "official_business_email"
+    - "platform_creator_portal"
+    - "contact_form"
+    - "public_wechat_biz"

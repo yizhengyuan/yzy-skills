@@ -1,6 +1,6 @@
 # CARE Architecture & Design Notes
 
-本文档说明 **CARE Skills**（v1.0 Overseas Open-Web Edition）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新数据源适配器。
+本文档说明 **CARE Skills**（v1.1 Overseas Open-Web + Domestic Platforms Edition）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新数据源适配器。
 
 ---
 
@@ -28,7 +28,7 @@
 | **Tier 2：双模型交叉校验** | 有 2 个不同模型可用 | 两个模型各自读取同一盲测分片独立检索；脚本自动通过一致项，仅对分歧或风险命中项执行一手 URL 复核 | 10–150 个对象 |
 | **Tier 3：多模型盲跑 + 双盲仲裁** | 有 3 个及以上模型可用 | 多路并行独立盲跑 → 脚本清洗模型名称并随机打乱来源顺序（`Source_A/B/C`）→ 仲裁轮在不知晓来源归属的前提下仅依据一手链接裁决 | 批量名单或高敏感场景 |
 
-> **关键不变量**：无论运行在 Tier 1、Tier 2 还是 Tier 3，最终定级均服从同一套**一手证据硬门槛**——任何 `High Risk` 判定必须附带可验证的一手公开 URL；无一手链接佐证的指控最高只能定为 `Needs Review` 并标注 `unverified`。
+> **关键不变量**：无论运行在 Tier 1、Tier 2 还是 Tier 3，最终定级均服从同一套**一手依据硬门槛**——任何 `High Risk` 判定必须附带可验证的一手公开 URL 或经 `ingest_evidence_cards.py` 校验通过的完整结构化采集证据卡（适用于国内封闭平台）；无一手依据佐证的指控最高只能定为 `Needs Review` 并标注 `unverified`。
 
 ---
 
@@ -40,24 +40,26 @@
    - `identity_verification`（身份与主体真实性、重名排查）
    - `commercial_legal_compliance`（商业注册、制裁名单、重大诉讼与监管处罚）
    - `public_reputation`（主流媒体公开报道、重大伦理与声誉争议）
-2. **4 套可插拔场景风险包（Pluggable Packs，按需在 `audit_config.yaml` 中勾选）**：
+2. **5 套可插拔场景风险包（Pluggable Packs，按需在 `audit_config.yaml` 中勾选）**：
    - `pack_brand_safety`（商业品牌安全与合作冲突）
    - `pack_cross_border`（跨境与公共事务合规，完全中性且由用户自行定义敏感口径）
    - `pack_academic_integrity`（学术诚信、撤稿与机构资质）
    - `pack_nonprofit_governance`（非营利组织透明度、慈善监管与资金治理）
+   - `pack_domestic_compliance`（国内商事信用、执行失信与社媒内容合规）
 
 使用者还可以按相同 YAML 结构新增自定义风险包（例如医疗合规、金融持牌核查、供应链 ESG 等），无需改动任何脚本代码。
 
 ---
 
-## 4. 数据源适配器架构（Adapters — 为 Phase 2 预留）
+## 4. 双平台数据源适配器架构（Overseas + Domestic）
 
-两个 Skill 内部均设有 `references/adapters/` 目录：
+两个 Skill 内部均设有 `references/adapters/` 目录，现已内置两套可切换、可并用的适配器：
 
-- **Phase 1（当前内置）**：`overseas_open_web.md`
+- **Phase 1（已内置）**：`overseas_open_web.md`
   - 聚焦海外公开互联网、政府/企业/慈善官方注册库（如 Companies House、SEC EDGAR、Charity Commission、OFAC/EU/UK Sanctions）、学术索引（ORCID、Crossref）与主流英文/多语种权威媒体。
-- **Phase 2（规划扩展槽位）**：区域平台与登录态数据源适配器
-  - 当业务拓展到需要登录态或封闭生态的地区性平台（如社媒 App、本地工商库）时，只需在 `adapters/` 下新增一份适配器文档，遵循「**采集与审核分离**（Capture-vs-Audit Separation）」原则——即由本地授权采集模块输出结构化文本证据卡片，再送入统一的 `care-audit` 判定与合流流水线，核心脚本完全复用。
+- **Phase 2（已内置）**：`domestic_platforms.md`
+  - 面向中国大陆公开信用/司法库（国家企业信用信息公示系统、信用中国、裁判文书网/执行公开网）、授权登录态浏览器社媒采集（小红书、抖音、B 站、微博、知乎、企查查/天眼查等）以及微信封闭墙人机协同回收。
+  - 核心落地机制为「**采审分离（Capture-vs-Audit Separation）**」：采集端仅用中性指令搬运客观事实并落盘为标准化证据卡，经 `ingest_evidence_cards.py` 去偏置校验后注入 `care-audit` 现有三档仲裁与合流脚本，核心流水线 100% 复用。
 
 ---
 

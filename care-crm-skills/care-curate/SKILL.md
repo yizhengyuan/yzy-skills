@@ -1,18 +1,19 @@
 ---
 name: care-curate
 description: >
-  Universal overseas sourcing, deduplication, public-contact enrichment, and
+  Universal sourcing, deduplication, public-contact enrichment, and
   blind-handoff skill (Stage 1 of CARE: Curate -> Audit -> Reach -> Engage).
-  Use whenever the user needs to discover overseas organizations or individuals
-  from seed examples, enrich an existing prospect/guest/partner/media list with
-  verified official roles and public contacts, deduplicate candidate tables, or
-  prepare a bias-stripped blind input file for downstream due diligence
-  (care-audit).
+  Supports both Overseas Open-Web (`overseas_open_web`) and Domestic Platforms
+  (`domestic_platforms`) adapters. Use whenever the user needs to discover
+  organizations, brands, media, or individuals from seed examples, enrich an
+  existing list with verified official roles and public contacts, deduplicate
+  candidate tables, or prepare a bias-stripped blind input file for downstream
+  due diligence (care-audit).
 ---
 
-# CARE — Curate（海外通用寻源与名单整理）
+# CARE — Curate（通用寻源与名单整理 · 海外/国内双适配器）
 
-`care-curate` 是 **CARE** 框架的第一阶段，用于面向**海外公开网络（Overseas Open Web）**执行结构化找人、找机构、存量名单补全、自动去重与下游背调盲测交接。
+`care-curate` 是 **CARE** 框架的第一阶段，支持**海外公开网络（`overseas_open_web`）**与**国内公开/区域平台（`domestic_platforms`）**双适配器，执行结构化找人、找机构、存量名单补全、自动去重与下游背调盲测交接。
 
 本 Skill **不预置任何特定行业、活动或地域偏见**。每次启动新项目前，先通过 `project_profile` 明确本次任务的目标画像、排除边界与输出字段。
 
@@ -40,11 +41,15 @@ description: >
 4. **明确排除条件**（例如：竞品、已合作名单、不相关子行业、规模下限）；
 5. **标杆种子清单**（3–10 个「最像理想目标」的真实机构或个人，用于校准检索方向与相关性口径）。
 
-可参考 [`templates/profile.example.yaml`](./templates/profile.example.yaml) 将确认后的口径保存至工作区 `workspace/project_profile.yaml`。
+可参考海外示例 [`templates/profile.example.yaml`](./templates/profile.example.yaml) 或国内示例 [`templates/profile_domestic.example.yaml`](./templates/profile_domestic.example.yaml)，将确认后的口径保存至工作区 `workspace/project_profile.yaml`。
 
 ### Step 2：按适配器执行双轨检索与一手核验
 
-阅读 [`references/sourcing_playbook.md`](./references/sourcing_playbook.md) 与当前数据源适配器 [`references/adapters/overseas_open_web.md`](./references/adapters/overseas_open_web.md)，严格遵循以下四条硬红线：
+阅读 [`references/sourcing_playbook.md`](./references/sourcing_playbook.md) 并按目标地域加载对应数据源适配器（详见 [`references/adapters/README.md`](./references/adapters/README.md)）：
+- **海外寻源**：[`references/adapters/overseas_open_web.md`](./references/adapters/overseas_open_web.md)
+- **国内平台寻源**：[`references/adapters/domestic_platforms.md`](./references/adapters/domestic_platforms.md)（支持公开公网、用户授权登录态浏览器与封闭 App 人工速查三层合规采集）
+
+执行时严格遵循以下四条硬红线：
 
 1. **先机构、后个人（Org-First）**：优先锁定高契合机构、学会、媒体、实验室或社区，再从其官方团队页（Team / Editorial / Leadership / Faculty / Advisory Board）定位关键个人，显著降低「找错人、职务过期」概率。
 2. **一手页面直连核验（Primary-Source Rule）**：每一条入表记录都必须能回溯到至少 1 个**真实、可打开的一手公开页面**（官网关于页、官方目录、ORCID/机构档案、官方公开社媒主页）。严禁凭模型记忆编造不存在的职位、头衔或网页链接。
@@ -108,4 +113,4 @@ python3 ./scripts/handoff_to_audit.py \
 
 - **单模型 Agent 环境（如 ChatGPT Desktop Codex）**：单次批量超过 25 条时，按赛道分批检索（每批 10–15 条）并落盘到 `workspace/shards/`，最后合并去重，避免单轮上下文过长导致幻觉或漏校验。
 - **支持子代理的 Agent 环境**：可按不同检索赛道（如行业协会、专业媒体、研究机构、独立创作者）并行启动检索子任务，汇总后统一调用 `dedup_list.py`。
-- **关于 Phase 2 扩展**：当前内置海外公开网适配器（[`references/adapters/overseas_open_web.md`](./references/adapters/overseas_open_web.md)）；如需接入地区性或登录态平台，请参阅 [`references/adapters/README.md`](./references/adapters/README.md)。
+- **关于双平台适配器**：已内置海外公开网（[`references/adapters/overseas_open_web.md`](./references/adapters/overseas_open_web.md)）与国内平台（[`references/adapters/domestic_platforms.md`](./references/adapters/domestic_platforms.md)）两套适配器，跨境项目可同时启用 `dual` 模式；扩展其他区域请参阅 [`references/adapters/README.md`](./references/adapters/README.md)。

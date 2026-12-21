@@ -146,6 +146,14 @@ def main() -> int:
         verdicts = {eid: normalize_verdict(str(r.get("verdict", ""))) for eid, r in reports.items()}
         all_flags = sorted({str(fl).strip() for r in reports.values() for fl in (r.get("risk_flags") or []) if str(fl).strip()})
         all_urls = dedup_urls([u for r in reports.values() for u in (r.get("evidence_urls") or [])])
+        all_refs: list[Any] = []
+        seen_ref_keys: set[str] = set()
+        for r in reports.values():
+            for ref in (r.get("evidence_refs") or []):
+                rkey = json.dumps(ref, sort_keys=True, ensure_ascii=False) if isinstance(ref, dict) else str(ref).strip()
+                if rkey and rkey not in seen_ref_keys:
+                    seen_ref_keys.add(rkey)
+                    all_refs.append(scrub_value(ref, redactor))
         low_fp = any(bool(r.get("low_footprint")) for r in reports.values())
 
         should_auto_pass = False
@@ -153,7 +161,7 @@ def main() -> int:
 
         if mode == "single-pass":
             only_verdict = next(iter(verdicts.values()))
-            if args.single_pass_policy == "flagged" and only_verdict == "Pass" and not all_flags and all_urls:
+            if args.single_pass_policy == "flagged" and only_verdict == "Pass" and not all_flags and (all_urls or all_refs):
                 should_auto_pass = True
                 reason = "single_pass_clean_with_evidence"
             else:
@@ -186,6 +194,7 @@ def main() -> int:
                 "key_finding": "No adverse findings across independent checks.",
                 "verdict_rationale": summaries[0] if summaries else "Unanimous Pass with zero adverse risk flags.",
                 "evidence_urls": all_urls,
+                "evidence_refs": all_refs,
                 "low_footprint": low_fp,
                 "triage_route": reason,
                 "engine_verdicts": verdicts,
@@ -208,6 +217,7 @@ def main() -> int:
                     "dimensions": scrub_value(r.get("dimensions") or {}, redactor),
                     "summary": scrub_value(str(r.get("summary") or ""), redactor),
                     "evidence_urls": dedup_urls(r.get("evidence_urls") or []),
+                    "evidence_refs": scrub_value(r.get("evidence_refs") or [], redactor),
                     "low_footprint": bool(r.get("low_footprint")),
                 }
                 anon_reports.append(clean_rep)

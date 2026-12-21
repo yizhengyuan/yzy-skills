@@ -9,8 +9,8 @@
 | Skill | 一句话说明 | 常用触发暗号 / 调用方式 |
 | :--- | :--- | :--- |
 | [**`red-editorial-pdf`**](./red-editorial-pdf/) | 暖羊皮纸 · 朱红赤橙大字刊物风 A4 PDF 排版与质检（支持**多页正式刊物 PDF** 与 **严格单页一页纸总结 + 200 DPI PNG**）。 | 1. `按规格输出`<br>2. 任意包含「一页纸」的短语或句子 |
-| [**`care-crm-skills / care-curate`**](./care-crm-skills/care-curate/) | **CARE 框架阶段一（海外公开网通用版）**：种子发散找人/找机构、存量名单零破坏补全、自动去重、7 项硬质检导出与盲测交接。 | `$care-curate` 或直接说明海外寻源/名单整理需求 |
-| [**`care-crm-skills / care-audit`**](./care-crm-skills/care-audit/) | **CARE 框架阶段二（引擎自适应海外背调）**：支持单模型双轮隔离（适配 ChatGPT Desktop Codex）/ 双模型 / 多模型双盲仲裁，内置 3 核心维度 + 4 套可插拔风险包与极简 A/B 复核。 | `$care-audit` 或直接说明海外背景核查需求 |
+| [**`care-crm-skills / care-curate`**](./care-crm-skills/care-curate/) | **CARE 框架阶段一（海外 + 国内双适配器）**：种子发散找人/找机构、存量名单零破坏补全、自动去重、7 项硬质检导出与盲测交接。 | `$care-curate` 或直接说明海内外寻源/名单整理需求 |
+| [**`care-crm-skills / care-audit`**](./care-crm-skills/care-audit/) | **CARE 框架阶段二（引擎自适应海内外背调）**：支持单模型双轮隔离（适配 ChatGPT Desktop Codex）/ 双模型 / 多模型双盲仲裁，内置 3 核心维度 + 5 套可插拔风险包、国内采审分离证据卡与极简 A/B 复核。 | `$care-audit` 或直接说明海内外背景核查需求 |
 
 ---
 
@@ -94,15 +94,15 @@
 
 ---
 
-## `care-crm-skills`（CARE 通用海外寻源与自适应背调套件）
+## `care-crm-skills`（CARE 通用寻源与自适应背调套件 · 海外/国内双适配）
 
 [**完整说明与架构文档见 `care-crm-skills/README.md`**](./care-crm-skills/README.md)
 
-`care-crm-skills` 将跨国商务拓展、学术交流、媒体公关与生态合作中的「找人 → 背调 → 触达 → 跟进（**C**urate · **A**udit · **R**each · **E**ngage）」抽象为**零业务硬编码、零外部重依赖**的开源 Agent Skills 套件。首批开源 **v1.0 海外公开网通用版**：
+`care-crm-skills` 将商务拓展、学术交流、媒体公关与生态合作中的「找人 → 背调 → 触达 → 跟进（**C**urate · **A**udit · **R**each · **E**ngage）」抽象为**零业务硬编码、零外部重依赖**的开源 Agent Skills 套件。现已升级至 **v1.1（海外公开网 + 国内平台双适配器版）**：
 
-- **[`care-curate`](./care-crm-skills/care-curate/SKILL.md)**：围绕用户自建的 `project_profile.yaml` 与 3–10 个标杆种子执行机构/个人双轨寻源或存量名单补全，内置反猜测邮箱铁律、多维归一化去重、7 项硬质检与去偏置交接脚本。
-- **[`care-audit`](./care-crm-skills/care-audit/SKILL.md)**：不绑定特定厂商或固定多模型——仅有 1 个模型（如 **ChatGPT Desktop Codex 模式**）时自动运行 **Tier 1 单模型双轮隔离**（Pass 1 中立采集禁定级 → Pass 2 怀疑论独立开链验真），具备 2 个或 3 个以上模型时自动升级为交叉校验或去标识双盲仲裁；内置 **3 项核心维度 + 4 套可插拔风险包**、**一手 URL 硬门槛**与 **Group A / B 极简拍板卡**。
-- **开箱即用**：全部 7 个自动化脚本均基于裸 `python3`（3.9+）标准库运行，默认导出 UTF-8-SIG `.csv` 与结构化 Markdown 报告；环境装有 `openpyxl` 时自动额外生成多 Sheet `.xlsx`。
+- **[`care-curate`](./care-crm-skills/care-curate/SKILL.md)**：围绕用户自建的 `project_profile.yaml` 与标杆种子执行机构/个人双轨寻源或存量名单补全，支持海外公开网与国内主流社媒/工商平台双适配器，内置反猜测邮箱铁律、多维归一化去重、7 项硬质检与去偏置交接脚本。
+- **[`care-audit`](./care-crm-skills/care-audit/SKILL.md)**：不绑定特定厂商或固定多模型——仅有 1 个模型（如 **ChatGPT Desktop Codex 模式**）时自动运行 **Tier 1 单模型双轮隔离**（Pass 1 中立采集禁定级 → Pass 2 怀疑论独立验真），具备 2 个或 3 个以上模型时自动升级为交叉校验或去标识双盲仲裁；内置 **3 项核心维度 + 5 套可插拔风险包（含国内商事与内容合规包）**、**国内「采审分离」结构化证据卡导入**、**一手 URL/证据卡双重硬门槛**与 **Group A / B 极简拍板卡**。
+- **开箱即用**：全部 8 个自动化脚本均基于裸 `python3`（3.9+）标准库运行，默认导出 UTF-8-SIG `.csv` 与结构化 Markdown 报告；环境装有 `openpyxl` 时自动额外生成多 Sheet `.xlsx`。
 
 #### CARE 模型理念一页纸（Use Agents to scale care, not spam.）
 
