@@ -1,19 +1,32 @@
 # CARE CRM Skills (`care-crm-skills`)
 
-> **C**urate · **A**udit · **R**each · **E**ngage — Open-source, domain-agnostic Agent Skills for structured sourcing, due diligence, outreach, and relationship workflows (Overseas Open-Web + Domestic Platforms).
+> **C**urate · **A**udit · **R**each · **E**ngage — Open-source, domain-agnostic, file-based Agent workflow skills for structured sourcing, due diligence, outreach drafting, and follow-up discipline (Overseas Open-Web + Domestic Platforms).
 >
-> **CARE 专属官网（模型介绍 + 多环境一键接入 + 在线 YAML/Prompt 定制工作台 + 完整指导手册）**：https://yizhengyuan.github.io/yzy-skills/care/
+> **CARE 专属官网（模型介绍 + 多环境安装 + 在线 YAML/Prompt 定制工作台 + 实战指导手册）**：https://yizhengyuan.github.io/yzy-skills/care/
 
-**CARE** 将商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 体系。
+**CARE** 将商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 套件。版本号、脚本数与发布状态统一维护在 [`VERSION.json`](./VERSION.json)。
 
-本目录 **v1.4（完整四阶段 CARE Agent CRM 开源闭环套件 · 海外公开网 + 国内平台双适配）** 已全部开源四个核心模块：
+本目录 **v1.5（四阶段 CARE 开源闭环套件 · 含跨项目退出锁、端到端冒烟测试与本地擦除工具）** 包含四个核心模块：
 
 | 阶段 | Skill 目录 | 核心能力 | 适用引擎 / 边界 |
 | :--- | :--- | :--- | :--- |
 | **C — Curate** | [`care-curate`](./care-curate/SKILL.md) | 种子发散寻源、存量名单补全、自动去重、一手来源校验、去偏置交接（支持海外公开网 + 国内社媒/工商双适配器） | 任意具备联网检索与 Python 执行能力的 Agent |
 | **A — Audit** | [`care-audit`](./care-audit/SKILL.md) | **引擎自适应**背景调查与风险核查（单模型双轮隔离 / 双模型交叉 / 多模型盲跑双盲仲裁）、5 套可插拔风险包、国内「采审分离」证据卡导入与极简二选一复核 | **1 个模型即可开跑**（如仅使用 ChatGPT Desktop Codex），多模型时自动升档 |
-| **R — Reach** | [`care-reach`](./care-reach/SKILL.md) | 高信任多渠道破冰起草（4 套可插拔场景蓝图 × 6 大海内外渠道：极简/正式邮件、LinkedIn、X/IG、小红书/抖音、微信）+ 背调门控准入 + 反 AI 套话与反群发雷同度质检 | **严格仅出草稿，绝不自动发送**；经人工审核后自行发出 |
-| **E — Engage** | [`care-engage`](./care-engage/SKILL.md) | 判读与起草分离的 8 类回复状态机、原文证据承诺台账、开口前信息补齐简报 + 信任公式草稿教练点评、分渠道硬跟进上限与永久退出锁，并将婉拒归因与转介线索回流上游 `care-curate` | **严格仅出草稿、简报与点评**；绝不催促打扰，永久尊重退出权 |
+| **R — Reach** | [`care-reach`](./care-reach/SKILL.md) | 高信任多渠道破冰起草（4 套可插拔场景 × 6 大海内外渠道）+ 背调与跨项目全局 DNC 双重门控 + 个性化锚点来源 URL/原句硬门槛 + 反 AI 套话与跨稿雷同度质检 | **严格仅出草稿，绝不自动发送**；经人工审核后自行发出 |
+| **E — Engage** | [`care-engage`](./care-engage/SKILL.md) | 判读与起草分离的状态机（8 类核心状态 + `closed_no_reply` 归档终态）、可配置分渠道上限、跨项目全局 DNC 双向同步、原文承诺台账、信任公式草稿教练点评、上游回流与本地数据擦除 | **严格仅出草稿、简报与点评**；非法输入即时报错退出，绝不催促打扰 |
+
+### 它是什么 / 不是什么（Scope & Boundaries）
+
+- **它是什么**：一套**基于本地文件（YAML / JSON / CSV / Markdown）的 Agent 工作流技能与 13 个 Python 标准库护栏脚本**，把「去偏置交接、一手证据校验、跨项目退出拦截、锚点溯源与跟进上限」交给代码执行，而不是只靠提示词口头约束。
+- **它不是什么**：它**不是**带独立数据库或 Web 后端的托管式 CRM 系统，各阶段状态保存在本地 `workspace/` 文件与全局 `~/.care/do_not_contact.json` 中；它**不提供自动发信/群发功能**；背调输出为公开信息参考，**不构成法律意见或征信背书**。
+
+### 一条命令验证本地环境（端到端冒烟测试）
+
+```bash
+python3 care-crm-skills/examples/run_smoke_test.py
+```
+
+该命令会在隔离临时目录中用 5 个虚构对象依次跑通 Curate → Audit → Reach → Engage → Purge 全部 13 个脚本，并验证全局退出锁、非法状态报错退出、无来源锚点拦截、自定义跟进上限与版本同步 6 项核心断言。
 
 ---
 
@@ -112,12 +125,17 @@ uv run --with openpyxl python care-audit/scripts/export_audit_deliverables.py --
 ```text
 care-crm-skills/
 ├── README.md
+├── VERSION.json                            # 版本号、阶段状态与脚本数单一事实源
 ├── LICENSE
 ├── .gitignore
 ├── docs/
 │   ├── ARCHITECTURE.md                     # CARE 框架设计、三档引擎与适配器扩展说明
 │   └── images/
 │       └── care_model_onepager.jpg         # CARE 模型英文含义解析一页纸
+├── examples/
+│   ├── README.md                           # 5 个虚构对象端到端场景说明
+│   ├── data/                               # 100% 虚构测试输入（候选人、全局 DNC、自定义配置）
+│   └── run_smoke_test.py                   # 一键端到端 4 阶段冒烟测试与 6 项核心断言
 ├── care-curate/                            # Stage 1: 通用寻源、补全、去重与盲测交接（海外/国内双适配）
 │   ├── SKILL.md
 │   ├── references/
@@ -182,8 +200,9 @@ care-crm-skills/
     │   ├── engage_config.example.yaml      # 可定制跟进节奏、盲判与反催促禁词配置示例
     │   └── relationship_ledger.example.json# 关系与承诺台账标准结构示例（含原文依据与转介线索）
     └── scripts/
-        ├── update_relationship_ledger.py   # 状态机 + 承诺预警 + DNC 永久锁 + 回流 care-curate 复盘摘要
-        └── lint_followup_drafts.py         # DNC 拦截、反催促、防复制粘贴、国内导流与单请求/缺失信息质检
+        ├── update_relationship_ledger.py   # 配置驱动状态机 + 严校验 + 全局 DNC 双向同步 + 承诺预警 + 上游回流
+        ├── lint_followup_drafts.py         # 全局 DNC 拦截、配置化反催促、防复制粘贴、国内导流与单请求质检
+        └── purge_entity.py                 # 按实体一键擦除本地工作区 JSON/CSV 记录（默认保留最小 DNC 抑制条目）
 ```
 
 ---
@@ -235,15 +254,33 @@ care-crm-skills/
 - [x] **v1.2**: 开源 Stage 3 `care-reach`（高信任多渠道破冰起草：4 套可插拔场景 × 6 大海内外渠道 + 背调门控 + 反 AI 套话与反群发相似度质检，严格仅出草稿）
 - [x] **v1.3**: 开源 Stage 4 `care-engage`（8 类回复分类、分渠道硬跟进上限、永久 Do-Not-Contact 锁、反催促/防重复质检与长期沉睡关系零索取微问候）
 - [x] **v1.4**: 升级 `care-engage` 形成 `C → A → R → E → C` 完整闭环（判读与起草分离、原文证据承诺台账与逾期预警、开口前简报 + 《The Trusted Advisor》信任公式草稿教练点评、单请求低摩擦检测及婉拒归因/转介线索回流 `care-curate`）
+- [x] **v1.5**: 信任漏洞加固与工程验收版（跨项目全局 DNC `~/.care/do_not_contact.json`、跨批次稳定 `entity_uid`、非法状态/缺日期/非法承诺人 fail-fast 退出、破冰锚点 URL+原句硬门槛、`engage_config.yaml` 脚本直读、`examples/run_smoke_test.py` 端到端测试、`purge_entity.py` 本地数据擦除与官网/文档全面对齐）
 
 ---
 
-## 免责声明与合规说明
+## 数据治理、保留期限与合规操作说明
 
-- `care-curate`、`care-audit`、`care-reach` 与 `care-engage` 仅用于对**公开可获取信息（OSINT）**进行结构化整理、风险提示及辅助起草个人/机构沟通草稿，不构成法律意见、征信报告或合规背书。
-- `care-reach` 与 `care-engage` **严格只生成人工审阅草稿与行动清单，不提供自动群发功能**；使用者须遵守目标地区反垃圾邮件法规（如 CAN-SPAM、GDPR、PECR 等）及各社交平台服务条款。
-- 使用者应遵守所在司法辖区及目标地区的数据隐私法规（如 GDPR、CCPA 等），严禁用于抓取非公开个人敏感数据或绕过平台访问控制。
-- 所有 `Needs Review`（需复核）与 `High Risk`（高风险）结果均为辅助决策建议，最终决定应由人工结合一手来源做出。
+背调与关系跟进阶段会在本地保存涉及自然人的公开信息与往来摘要，在 GDPR / CCPA / 中国个人信息保护法等框架下属于处理个人数据。请遵循以下本地操作规范：
+
+1. **本地存储位置**：
+   - 项目工作数据：位于你本地的 `workspace/` 目录（已被 `.gitignore` 忽略，请勿提交到任何公开仓库）；
+   - 跨项目全局退出名单：默认位于 `~/.care/do_not_contact.json`（可通过 `--dnc-file` 或环境变量 `CARE_DNC_FILE` 指定其他路径）。
+2. **建议保留期限**：
+   - 未进入合作或已关闭的项目批次，建议在项目结束后 **30–90 天内**清理对应的 `workspace/` 背调与寻源中间文件，仅保留必要的关系台账与退出抑制记录。
+3. **如何响应删除请求（擦除单个人的本地记录）**：
+   ```bash
+   # 1. 先演练确认将清理的文件与条数
+   python3 care-crm-skills/care-engage/scripts/purge_entity.py \
+     --workspace ./workspace --email target@example.org --dry-run
+   # 2. 执行擦除（默认在全局 DNC 中保留最小防误重发条目；若需一并移除加 --also-remove-from-dnc）
+   python3 care-crm-skills/care-engage/scripts/purge_entity.py \
+     --workspace ./workspace --email target@example.org
+   ```
+   > 如本地还导出了 `.xlsx` 或 `.md` 报告，请一并删除或重新导出以确保完整擦除。
+4. **合规边界与免责声明**：
+   - 本套件仅用于对**公开可获取信息（OSINT）**进行结构化整理、客观风险提示及辅助起草个人/机构沟通草稿，不构成法律意见、征信报告或合规背书；
+   - `care-reach` 与 `care-engage` **严格只生成人工审阅草稿与行动清单，不提供自动发送功能**；使用者须自行遵守目标地区反垃圾邮件法规（如 CAN-SPAM、GDPR、PECR 等）及各社交/商业平台服务条款（国内登录态浏览存在平台条款与账号风控风险，请保持低频人工节奏）；
+   - 所有 `Needs Review` 与 `High Risk` 结果均为辅助决策参考，最终决定应由人工结合一手来源做出。
 
 ## License
 

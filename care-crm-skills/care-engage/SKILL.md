@@ -46,6 +46,7 @@ description: >
 
 ```bash
 python3 ./scripts/update_relationship_ledger.py \
+  --config workspace/engage_config.yaml \
   --ledger workspace/engage_run/relationship_ledger.json \
   --updates workspace/engage_run/latest_updates.json \
   --output-dir workspace/engage_run \
@@ -53,9 +54,10 @@ python3 ./scripts/update_relationship_ledger.py \
 ```
 
 脚本会自动完成：
-- 按 **8 类状态机**更新联系人，并永久锁死 `hard_opt_out`（`do_not_contact: true`）；
-- 校验**承诺台账原文证据硬门槛**（标记无 `source_quote` 的未核实承诺），在 `engage_brief.md` 顶部单列「**即将到期 / 逾期承诺预警**」（优先突出 `owner: us`）；
-- 按 [`references/cadence_and_channels.md`](./references/cadence_and_channels.md) 计算今日真正需要动作的 **`today_action_queue.json`**、全量 **`relationship_ledger.csv`**（可选 `.xlsx`）、一目了然的 **`engage_brief.md`**（含 `missing_info` 缺口标注）以及回流上游的 **`curate_feedback_summary.md`**。
+- **严格输入校验（Fail-Fast）**：任何非法 `status`（如误写 `opt_out`）、缺失或非法 `last_touch_date`、未知 `channel` 或非法承诺 `owner` 均立即以退出码 `2` 报错中止，绝不静默排入跟进队列；
+- **读取 `--config engage_config.yaml`**：动态生效用户自定义的各渠道 `max_followups`、`intervals_days` 与休眠周期（8 类核心活跃状态 + 达上限后的 `closed_no_reply` 归档终态）；
+- **跨项目全局 DNC 双向同步**：自动读取并回写 `~/.care/do_not_contact.json`（可通过 `--dnc-file` 或 `CARE_DNC_FILE` 覆写），确保 `hard_opt_out` 对象在未来的新项目去重与破冰中同样被代码拦截；
+- 校验**承诺台账原文证据硬门槛**（标记无 `source_quote` 的未核实承诺），输出 **`today_action_queue.json`**、**`relationship_ledger.csv/.xlsx`**、**`engage_brief.md`** 以及回流上游的 **`curate_feedback_summary.md`**。
 
 ### Step 3：两层跟进指导——「开口前简报」+「精准起草或教练点评」
 
@@ -74,6 +76,7 @@ python3 ./scripts/update_relationship_ledger.py \
 python3 ./scripts/lint_followup_drafts.py \
   --input workspace/engage_run/followup_drafts_raw.json \
   --ledger workspace/engage_run/relationship_ledger.json \
+  --config workspace/engage_config.yaml \
   --output-dir workspace/engage_run/deliverables \
   --strict
 ```
@@ -86,6 +89,15 @@ python3 ./scripts/lint_followup_drafts.py \
 5. **单请求 / 低回复成本检测**：若单封跟进包含 ≥ 3 个问号（一次抛太多问题拉高对方回复门槛），自动输出 `WARN` 提醒精简为 1 个核心低摩擦问题；
 6. **残留占位符拦截 + 仅出人工审阅包**：清零 `[Name]`/`TBD`，导出 `followup_drafts_review.csv`（可选 `.xlsx`）与 `followup_drafts.md`，全部由人工核对后亲手发送。
 
-### Step 5：发完回写台账，并将归因与转介线索回流 `care-curate`
+### Step 5：发完回写台账、回流 `care-curate` 与本地数据擦除
 
-每轮人工发完或收到新回复后，再跑一次 `update_relationship_ledger.py` 更新台账状态、销掉已兑现承诺；同时查看自动产出的 **`curate_feedback_summary.md`**，把高频婉拒原因（`outcome_reason`）与对方随口推荐的 **`referral_leads`** 反馈回 Stage 1 `care-curate` 的 `project_profile.yaml` 与新种子池，实现真正的关系资产复利。
+每轮人工发完或收到新回复后，再跑一次 `update_relationship_ledger.py` 更新台账状态、销掉已兑现承诺；同时查看自动产出的 **`curate_feedback_summary.md`**，把高频婉拒原因（`outcome_reason`）与对方随口推荐的 **`referral_leads`** 反馈回 Stage 1 `care-curate` 的 `project_profile.yaml` 与新种子池。
+
+若需响应某位联系人的数据删除请求或例行清理过期本地档案，运行配套擦除脚本（默认保留最小 DNC 拦截条目防误重发）：
+
+```bash
+python3 ./scripts/purge_entity.py \
+  --workspace workspace/ \
+  --email target@example.org \
+  --dry-run
+```

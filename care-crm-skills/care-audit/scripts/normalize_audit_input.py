@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 try:
     import openpyxl  # type: ignore
@@ -25,8 +27,39 @@ except ImportError:
 
 LEGAL_SUFFIXES = {
     "ltd", "limited", "inc", "incorporated", "llc", "llp", "plc", "corp",
-    "corporation", "co", "company", "gmbh", "ag", "sa", "bv", "nv", "the",
+    "corporation", "co", "company", "gmbh", "ag", "sa", "sarl", "bv", "nv",
+    "pty", "foundation", "trust", "charity", "cic", "cio", "association",
+    "institute", "the",
 }
+
+GENERIC_DOMAINS = {
+    "linkedin.com", "twitter.com", "x.com", "facebook.com", "instagram.com",
+    "youtube.com", "substack.com", "medium.com", "github.com", "gmail.com",
+    "outlook.com", "hotmail.com", "yahoo.com", "protonmail.com", "icloud.com",
+    "orcid.org", "scholar.google.com", "wikipedia.org",
+}
+
+
+def extract_domain(url_or_email: str) -> str:
+    val = clean(url_or_email).lower()
+    if not val:
+        return ""
+    if "@" in val and "://" not in val:
+        dom = val.split("@", 1)[1].strip()
+    else:
+        if "://" not in val:
+            val = "https://" + val
+        dom = (urlparse(val).netloc or "").lower().split(":")[0]
+    if dom.startswith("www."):
+        dom = dom[4:]
+    return "" if dom in GENERIC_DOMAINS else dom
+
+
+def compute_entity_uid(entity_type: str, name: str, org: str, url_or_email: str) -> str:
+    etype = "person" if entity_type == "person" else "org"
+    anchor = (norm_key(org) or extract_domain(url_or_email)) if etype == "person" else extract_domain(url_or_email)
+    digest = hashlib.sha256(f"{etype}|{norm_key(name)}|{anchor}".encode("utf-8")).hexdigest()[:12]
+    return f"care-{'per' if etype == 'person' else 'org'}-{digest}"
 
 
 def clean(val: Any) -> str:
@@ -156,8 +189,11 @@ def main() -> int:
                 if url_val and url_val.startswith(("http://", "https://")) and url_val not in links:
                     links.append(url_val)
 
+            ourl_val = clean(pick(row, ("official_url", "website", "url")))
+            uid_val = clean(pick(row, ("entity_uid",))) or compute_entity_uid("org", name, org_field, ourl_val or (links[0] if links else ""))
             entry = {
                 "audit_id": next_org_id(),
+                "entity_uid": uid_val,
                 "source_entity_id": clean(pick(row, ("source_entity_id", "entity_id", "id"))) or f"SRC-{idx:04d}",
                 "entity_type": "org",
                 "name": name,
@@ -166,7 +202,7 @@ def main() -> int:
                 "city": clean(pick(row, ("city", "城市"))),
                 "organization": org_field,
                 "role_or_title": role_field,
-                "official_url": clean(pick(row, ("official_url", "website", "url"))),
+                "official_url": ourl_val,
                 "public_links": links,
                 "origin": "explicit_input",
                 "linked_org_audit_id": None,
@@ -195,6 +231,7 @@ def main() -> int:
             elif not args.no_extract_orgs and okey not in ("independent", "freelance", "self employed", "none", "n a"):
                 extracted = {
                     "audit_id": next_org_id(),
+                    "entity_uid": compute_entity_uid("org", org_field, "", ""),
                     "source_entity_id": "",
                     "entity_type": "org",
                     "name": org_field,
@@ -221,8 +258,11 @@ def main() -> int:
             if url_val and url_val.startswith(("http://", "https://")) and url_val not in links:
                 links.append(url_val)
 
+        ourl_val = clean(pick(row, ("official_url", "website", "url")))
+        uid_val = clean(pick(row, ("entity_uid",))) or compute_entity_uid("person", name, org_field, ourl_val or (links[0] if links else ""))
         people.append({
             "audit_id": next_per_id(),
+            "entity_uid": uid_val,
             "source_entity_id": clean(pick(row, ("source_entity_id", "entity_id", "id"))) or f"SRC-{idx:04d}",
             "entity_type": "person",
             "name": name,
@@ -231,7 +271,7 @@ def main() -> int:
             "city": clean(pick(row, ("city", "城市"))),
             "organization": org_field,
             "role_or_title": role_field,
-            "official_url": clean(pick(row, ("official_url", "website", "url"))),
+            "official_url": ourl_val,
             "public_links": links,
             "origin": "explicit_input",
             "linked_org_audit_id": linked_org_id,

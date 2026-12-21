@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CARE Model · 用智能体放大「用心的深度」｜开源 Agent Skills 与在线定制工作台</title>
-  <meta name="description" content="CARE（Curate · Audit · Reach · Engage）开源通用 Agent CRM Skill 套件：海内外双适配器、三档自适应背调、高信任多渠道破冰起草，支持在线定制配置与一键接入你的 AI Agent。" />
+  <meta name="description" content="CARE（Curate · Audit · Reach · Engage）v1.5 开源通用 Agent 工作流技能套件：海内外双适配器、三档自适应背调、高信任多渠道破冰与克制跟进，支持在线定制配置与快速接入你的 AI Agent。" />
   <meta property="og:title" content="CARE Model · Use Agents to scale care, not spam." />
   <meta property="og:description" content="将找人、背调、破冰触达与关系经营沉淀为开源 Agent Skills，提供在线定制工作台与完整实战指导手册。" />
   <meta property="og:image" content="./care_model_onepager.jpg" />
@@ -22,7 +22,7 @@
         <span class="brand-seal">C</span>
         <span class="brand-meta">
           <span class="brand-name">CARE Model</span>
-          <span class="brand-sub">care-crm-skills · v1.2</span>
+          <span class="brand-sub">care-crm-skills · v1.5</span>
         </span>
       </a>
       <nav class="nav-links" aria-label="主导航">
@@ -51,7 +51,7 @@
         <div>
           <span class="pill-badge warm">
             <span class="dot-sage"></span>
-            开源通用 Agent Skills · v1.2（已开源 C / A / R 三阶段）· MIT
+            开源通用 Agent Skills · v1.5（四阶段 C / A / R / E 全部开源）· MIT
           </span>
           <h1 class="hero-title">
             用智能体放大<span class="hl">「用心的深度」</span>，<br />
@@ -59,7 +59,7 @@
           </h1>
           <p class="hero-motto">Use Agents to scale care, not spam.</p>
           <p class="hero-desc">
-            <strong>Curate · Audit · Reach · Engage</strong> 四阶段开源 Agent Skill 套件。零业务硬编码、1 个模型即可开跑、海外公开网 + 国内平台双适配，3 分钟定制成你自己的高信任关系工作流。
+            <strong>Curate · Audit · Reach · Engage</strong> 四阶段开源文件级 Agent 工作流技能套件（非托管数据库 CRM）。零业务硬编码、1 个模型即可开跑、海外公开网 + 国内平台双适配，快速定制成你自己的高信任关系工作流。
           </p>
 
           <!-- Hero Quick-Install Widget -->
@@ -75,7 +75,7 @@
                 复制指令
               </button>
             </div>
-            <div class="obsidian-box is-prompt" id="hero-cmd">请帮我安装开源仓库 https://github.com/yizhengyuan/yzy-skills 里的 CARE 套件（care-curate、care-audit、care-reach 三个 Skill），安装后告诉我如何用。</div>
+            <div class="obsidian-box is-prompt" id="hero-cmd">请帮我安装开源仓库 https://github.com/yizhengyuan/yzy-skills 里的 CARE 四件套（care-curate、care-audit、care-reach、care-engage），安装后告诉我如何用。</div>
           </div>
 
           <div class="hero-actions">
@@ -95,7 +95,7 @@
             </span>
             <span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              10 个纯 Python 零依赖脚本
+              13 个纯 Python 零依赖脚本
             </span>
             <span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -160,19 +160,19 @@
                 <h4>多渠道高信任破冰</h4>
                 <p>6 渠道 × 4 场景 · 反 AI 味与跨稿雷同质检</p>
               </div>
-              <div class="arch-node is-roadmap">
+              <div class="arch-node">
                 <div class="arch-node-top">
                   <span class="arch-letter">E</span>
-                  <span class="arch-skill">Roadmap</span>
+                  <span class="arch-skill">care-engage</span>
                 </div>
                 <h4>双向持续同行</h4>
-                <p>v1.3 回复语义分流、节奏跟进与关系沉淀</p>
+                <p>盲态判读 · 原文承诺 · 跨项目退出锁 · 回流上游</p>
               </div>
             </div>
           </div>
 
           <div class="arch-footer">
-            <span class="arch-flow-code">handoff_to_audit.py → prepare_reach_brief.py</span>
+            <span class="arch-flow-code">Curate → Audit → Reach → Engage → Curate</span>
             <button class="onepager-trigger" type="button" id="open-lightbox">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               查看理念一页纸 ⤢
@@ -226,8 +226,8 @@
                 <tr>
                   <td><span class="stage-code">E · Engage</span></td>
                   <td class="old-term"><s>Chase / Close</s>自动化连环追问施压</td>
-                  <td><strong>双向持续同行</strong> — 回复分流、克制跟进节律与长期关系复利沉淀</td>
-                  <td><span class="pill-badge muted">v1.3 Roadmap</span></td>
+                  <td><strong>双向持续同行</strong> — 盲态判读、原文承诺台账、跨项目退出锁、信任公式点评与上游回流</td>
+                  <td><span class="pill-badge sage">v1.5 已开源</span></td>
                 </tr>
               </tbody>
             </table>
@@ -240,7 +240,7 @@
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             </span>
             <h3>零业务硬编码</h3>
-            <p>全部画像、赛道配额、排除红线与发件声调外置在 3 份 YAML 中，同一套 Skills 可无缝切换峰会邀约、品牌合作、学术交流或 B2B 拓展。</p>
+            <p>全部画像、赛道配额、排除红线与跟进节奏外置在 4 份 YAML 中，同一套 Skills 可按需适配峰会邀约、品牌合作、学术交流或生态拓展。</p>
             <div class="pillar-foot">project_profile.yaml</div>
           </article>
           <article class="pillar-card">
@@ -264,8 +264,8 @@
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
             </span>
             <h3>海内外双适配 · 零依赖</h3>
-            <p>内置海外公开网与国内平台（含微信封闭墙「采审分离」证据卡）双适配器；全部 10 个脚本仅靠 Python 3 标准库即可运行。</p>
-            <div class="pillar-foot">10 Zero-Dep Python CLIs</div>
+            <p>内置海外公开网与国内平台（含微信封闭墙「采审分离」证据卡）双适配器；全部 13 个脚本仅靠 Python 3 标准库即可运行。</p>
+            <div class="pillar-foot">13 Zero-Dep Python CLIs</div>
           </article>
         </div>
       </div>
@@ -283,7 +283,7 @@
             <button class="stage-pill active" type="button" data-stage-tab="curate">C · care-curate</button>
             <button class="stage-pill" type="button" data-stage-tab="audit">A · care-audit</button>
             <button class="stage-pill" type="button" data-stage-tab="reach">R · care-reach</button>
-            <button class="stage-pill" type="button" data-stage-tab="engage">E · care-engage (Roadmap)</button>
+            <button class="stage-pill" type="button" data-stage-tab="engage">E · care-engage</button>
           </div>
         </div>
 
@@ -444,25 +444,28 @@
         <!-- Panel 4: Engage -->
         <div class="stage-panel" data-stage-panel="engage">
           <div>
-            <span class="pill-badge muted">v1.3 Roadmap · 规划中</span>
-            <h3 class="stage-title">care-engage · 双向跟进与长期关系沉淀</h3>
+            <span class="pill-badge terra">v1.5 已开源 · 阶段四</span>
+            <h3 class="stage-title">care-engage · 双向跟进、草稿教练与跨项目退出保护</h3>
             <p class="stage-summary">
-              告别催命式连环追问与签单即止，把每一次往来、转介和体面婉拒沉淀为长期复利关系资产。当前可用 C + A + R 跑通 80% 核心重体力工作，并预留标准 CSV 承接后续版本。
+              告别催命式连环追问与签单即止：状态只按对方行为定义，高语境回复先盲态判读再起草；通过跨项目全局退出名单、原文承诺台账与可配置渠道上限把「克制与停手」写进代码，并将婉拒归因与转介线索回流给 Stage 1。
             </p>
             <div class="stage-subcards">
               <div class="stage-subcard">
-                <h4>规划核心能力</h4>
+                <h4>核心机制 · Mechanics</h4>
                 <ul class="stage-list">
-                  <li><strong>回复语义分流</strong>：精准识别有意向 / 转介同事 / 暂缓 / 体面婉拒 / 静默未复。</li>
-                  <li><strong>克制跟进节律</strong>：区分新信息增量跟进与礼貌收尾（Break-up Note）。</li>
-                  <li><strong>关系记忆卡片</strong>：沉淀对方长期关注议题与下次自然联系的契机。</li>
+                  <li><strong>判读与起草分离</strong>：先屏蔽我方愿望读对方原话，防把客套婉拒错判成意向。</li>
+                  <li><strong>原文承诺台账</strong>：对方承诺缺 <span class="inline-code">source_quote</span> 标记未核实，我方承诺逾期置顶预警。</li>
+                  <li><strong>两层指导模式</strong>：开口前 6 格简报卡（含缺口提醒）+ 信任公式草稿教练点评。</li>
+                  <li><strong>闭环回流上游</strong>：自动导出 <span class="inline-code">curate_feedback_summary.md</span> 校准下一轮画像。</li>
                 </ul>
               </div>
               <div class="stage-subcard">
-                <h4>现在如何无缝过渡？</h4>
+                <h4>代码硬护栏 · Hard Guardrails</h4>
                 <ul class="stage-list">
-                  <li>用 <span class="inline-code">care-reach</span> 产出的审阅表记录实际发送日期与对方回复要点。</li>
-                  <li>v1.3 发布后直接导入同批 <span class="inline-code">audit_id</span> 即可承接跟进状态。</li>
+                  <li><strong>跨项目全局 DNC</strong>：退出同步至 <span class="inline-code">~/.care/do_not_contact.json</span>，新项目去重与破冰自动拦截。</li>
+                  <li><strong>可配置渠道上限</strong>：读取 <span class="inline-code">engage_config.yaml</span>，达上限自动体面收尾并归档。</li>
+                  <li><strong>非法输入报错退出</strong>：非法状态、缺日期或非法承诺人即时报错（退出码 2），绝不误排跟进。</li>
+                  <li><strong>本地擦除支持</strong>：内置 <span class="inline-code">purge_entity.py</span> 支持按人一键清理本地工作区档案。</li>
                 </ul>
               </div>
             </div>
@@ -470,19 +473,22 @@
           <div class="stage-right-stack">
             <div class="pipeline-box">
               <div class="pipeline-box-head">
-                <span>版本演进路线</span>
-                <span>MIT Open Source</span>
+                <span>Python 脚本管线 · Zero-Dependency</span>
+                <span>3 Scripts</span>
               </div>
               <ul class="pipeline-scripts">
-                <li>v1.0 <span>Overseas Open-Web · care-curate + care-audit</span></li>
-                <li>v1.1 <span>Domestic Platforms 适配器 + 采审分离证据卡</span></li>
-                <li>v1.2 <span>care-reach 多渠道高信任破冰 + 反群发 Linter</span></li>
-                <li>v1.3 <span>care-engage 回复分流与关系节律（Next）</span></li>
+                <li>01. update_relationship_ledger.py <span>配置驱动台账 + 全局 DNC + 承诺预警 + 上游回流</span></li>
+                <li>02. lint_followup_drafts.py <span>DNC 拦截 + 反催促 + 防复制 + 单请求质检</span></li>
+                <li>03. purge_entity.py <span>本地工作区单实体数据擦除工具</span></li>
               </ul>
             </div>
-            <a class="btn btn-secondary" href="https://github.com/yizhengyuan/yzy-skills/tree/main/care-crm-skills" target="_blank" rel="noopener" style="width:100%;">
-              在 GitHub 关注 v1.3 进展 →
-            </a>
+            <div class="terminal-card">
+              <div class="terminal-bar">
+                <span class="terminal-label"><span class="terminal-dots"><i></i><i></i><i></i></span>AGENT PROMPT · ENGAGE</span>
+                <button class="dark-copy-btn" type="button" data-copy="用 $care-engage 读取 workspace/engage_config.yaml 与最新往来更新，先对模糊回复做盲态判读并核验原文承诺，运行 update_relationship_ledger.py 生成今日行动简报与上游回流摘要，起草或点评后跑完 lint_followup_drafts.py 严格输出人工审阅包。">复制指令</button>
+              </div>
+              <div class="terminal-body is-prompt">用 $care-engage 读取 workspace/engage_config.yaml 与最新往来更新，先对模糊回复做盲态判读并核验原文承诺，运行 update_relationship_ledger.py 生成今日行动简报与上游回流摘要，起草或点评后跑完 lint_followup_drafts.py 严格输出人工审阅包。</div>
+            </div>
           </div>
         </div>
       </div>
@@ -506,6 +512,7 @@
               <label class="skill-chip checked"><input type="checkbox" value="care-curate" checked /> care-curate</label>
               <label class="skill-chip checked"><input type="checkbox" value="care-audit" checked /> care-audit</label>
               <label class="skill-chip checked"><input type="checkbox" value="care-reach" checked /> care-reach</label>
+              <label class="skill-chip checked"><input type="checkbox" value="care-engage" checked /> care-engage</label>
             </div>
             <div class="excel-hint">可选美化 Excel：<code>pip install openpyxl</code></div>
           </div>
@@ -542,7 +549,7 @@
             <div class="section-kicker">04 · 在线定制 · CARE CUSTOMIZATION WORKBENCH</div>
             <h2 class="section-title">可视化生成你的专属 YAML 配置与启动词</h2>
             <p class="section-lead">
-              无需改写 Skill 源码，也不用背 YAML 语法。点选一个贴近业务的预设再微调，右侧深墨终端实时生成 3 份配置文件与一句可直接发给 Agent 自动建档的启动词。
+              无需改写 Skill 源码，也不用背 YAML 语法。点选一个贴近业务的预设再微调，右侧深墨终端实时生成 4 份配置文件与一句可直接发给 Agent 自动建档的启动词。
             </p>
           </div>
           <span class="pill-badge sage">
@@ -721,6 +728,7 @@
               <button class="studio-tab" type="button" data-out-tab="curate">project_profile.yaml</button>
               <button class="studio-tab" type="button" data-out-tab="audit">audit_config.yaml</button>
               <button class="studio-tab" type="button" data-out-tab="reach">reach_profile.yaml</button>
+              <button class="studio-tab" type="button" data-out-tab="engage">engage_config.yaml</button>
             </div>
             <div class="studio-subbar" id="output-desc"></div>
             <pre class="studio-code is-prompt" id="output-code"></pre>
@@ -760,7 +768,7 @@
           <article class="path-card">
             <span class="path-kicker">PATH 02 · 单模型本地 Agent</span>
             <h3>ChatGPT Desktop (Codex) / Claude Code</h3>
-            <p>最推荐的日常落地方式：一行装完 3 个 Skill，解压工作台导出的配置文件，解锁 Tier 1 双轮隔离与全部 10 个零依赖脚本。</p>
+            <p>最推荐的日常落地方式：一行装完 4 个 Skill，解压工作台导出的配置文件，解锁 Tier 1 双轮隔离、跨项目全局 DNC 与全部 13 个零依赖脚本。</p>
             <a class="path-link" href="./guide.html#ch-curate">guide.html#ch-curate →</a>
           </article>
           <article class="path-card">
@@ -778,7 +786,7 @@
     <div class="container">
       <div class="footer-inner">
         <div>
-          <strong>CARE Model</strong> · <span class="inline-code">care-crm-skills v1.2</span> · MIT License · Strictly Draft-Only
+          <strong>CARE Model</strong> · <span class="inline-code">care-crm-skills v1.5</span> · MIT License · Strictly Draft-Only
         </div>
         <div class="footer-links">
           <a href="https://github.com/yizhengyuan/yzy-skills/tree/main/care-crm-skills" target="_blank" rel="noopener">GitHub 源码</a>

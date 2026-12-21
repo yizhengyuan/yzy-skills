@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 try:
     import openpyxl  # type: ignore
@@ -34,8 +37,51 @@ STRIPPED_FIELDS_DOC = [
 ]
 
 
+LEGAL_SUFFIXES = {
+    "ltd", "limited", "inc", "incorporated", "llc", "llp", "plc", "corp",
+    "corporation", "co", "company", "gmbh", "ag", "sa", "sarl", "bv", "nv",
+    "pty", "foundation", "trust", "charity", "cic", "cio", "association",
+    "institute", "the",
+}
+
+GENERIC_DOMAINS = {
+    "linkedin.com", "twitter.com", "x.com", "facebook.com", "instagram.com",
+    "youtube.com", "substack.com", "medium.com", "github.com", "gmail.com",
+    "outlook.com", "hotmail.com", "yahoo.com", "protonmail.com", "icloud.com",
+    "orcid.org", "scholar.google.com", "wikipedia.org",
+}
+
+
 def clean(val: Any) -> str:
     return "" if val is None else str(val).strip()
+
+
+def norm_key(text: str) -> str:
+    cleaned = re.sub(r"[^\w\s]", " ", clean(text).lower(), flags=re.UNICODE)
+    tokens = [t for t in cleaned.split() if t and t not in LEGAL_SUFFIXES]
+    return " ".join(tokens) if tokens else " ".join(cleaned.split())
+
+
+def extract_domain(url_or_email: str) -> str:
+    val = clean(url_or_email).lower()
+    if not val:
+        return ""
+    if "@" in val and "://" not in val:
+        dom = val.split("@", 1)[1].strip()
+    else:
+        if "://" not in val:
+            val = "https://" + val
+        dom = (urlparse(val).netloc or "").lower().split(":")[0]
+    if dom.startswith("www."):
+        dom = dom[4:]
+    return "" if dom in GENERIC_DOMAINS else dom
+
+
+def compute_entity_uid(entity_type: str, name: str, org: str, url_or_email: str) -> str:
+    etype = "person" if entity_type == "person" else "org"
+    anchor = (norm_key(org) or extract_domain(url_or_email)) if etype == "person" else extract_domain(url_or_email)
+    digest = hashlib.sha256(f"{etype}|{norm_key(name)}|{anchor}".encode("utf-8")).hexdigest()[:12]
+    return f"care-{'per' if etype == 'person' else 'org'}-{digest}"
 
 
 def load_rows(path: Path) -> list[dict[str, str]]:
@@ -108,16 +154,22 @@ def main() -> int:
             if u and u.startswith(("http://", "https://")) and u not in links:
                 links.append(u)
 
+        name_val = get_first(row, ("name", "entity_name", "full_name", "名称", "姓名"))
+        org_val = get_first(row, ("organization", "org", "affiliation", "机构", "所属机构"))
+        ourl_val = get_first(row, ("official_url", "website", "url"))
+        uid_val = get_first(row, ("entity_uid",)) or compute_entity_uid(entity_type, name_val, org_val, ourl_val or (links[0] if links else ""))
+
         blind_entities.append({
+            "entity_uid": uid_val,
             "source_entity_id": get_first(row, ("entity_id", "id")) or f"SRC-{idx:04d}",
             "entity_type": entity_type,
-            "name": get_first(row, ("name", "entity_name", "full_name", "名称", "姓名")),
+            "name": name_val,
             "aliases": aliases,
             "country_or_region": get_first(row, ("country_or_region", "country", "region", "国家", "地区")),
             "city": get_first(row, ("city", "城市")),
-            "organization": get_first(row, ("organization", "org", "affiliation", "机构", "所属机构")),
+            "organization": org_val,
             "role_or_title": get_first(row, ("role_or_title", "role", "title", "职务", "头衔")),
-            "official_url": get_first(row, ("official_url", "website", "url")),
+            "official_url": ourl_val,
             "public_links": links,
         })
 

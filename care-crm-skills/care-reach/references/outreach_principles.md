@@ -1,6 +1,6 @@
 # High-Trust Outreach Principles（高信任线上破冰六大底层法则）
 
-本文件提炼自线上人际关系、谈判心理学、商务沟通经典著作及百万级冷邮件/社媒私信实证研究，构成 `care-reach` 的跨渠道通用底色。
+本文件提炼自线上人际关系、谈判心理学、商务沟通经典著作及公开的冷邮件实证研究，构成 `care-reach` 的跨渠道通用底色。
 
 ---
 
@@ -11,9 +11,9 @@
 | **先变暖、不硬冷启** | Keith Ferrazzi *Never Eat Alone*；社媒 3-2-1 预热法则 | 优先借助共同连接走「可转发转介信」；社媒私信前先做 1–3 天真实轻互动 |
 | **先利他、微价值先行** | Adam Grant *Give and Take*；Robert Cialdini *Influence* | 首触不推销、不索取大块时间，先给一条对口洞察、真问题或微资源 |
 | **战术同理心与体面退路** | Chris Voss *Never Split the Difference*；Tim Ferriss；Ramit Sethi | 用「指控前置」化解陌生人防备，用「体面退路（Easy Out）」消除回复压力 |
-| **真问题胜过假奉承** | Rob Fitzpatrick *The Mom Test*；Hunter / Woodpecker 实证 | 只抓 1–2 个高信噪比真实锚点 + 1 个对方经历能答的具体问题；严防连夸 4 句的过度个性化 |
-| **极简与手机一屏法则** | Jim VandeHei *Smart Brevity*；Paul Graham；Lavender / Boomerang 实证 | 超 60% 首读在手机端完成且停留 < 10 秒：能 3 句说清绝不写 3 段 |
-| **低摩擦兴趣型 CTA** | Gong Labs（30.4 万封冷邮件实证） | 兴趣型轻提问的正面回复率显著高于硬约时间；禁用 `"thoughts?"` 与指责式催促 |
+| **真问题胜过假奉承** | Rob Fitzpatrick *The Mom Test* | 只抓 1–2 个经原文核实的真实锚点（须附 `anchor_source_url` 与 `anchor_quote`）+ 1 个对方经历能答的具体问题；避免空泛奉承或过度堆砌隐私细节 |
+| **极简与手机一屏法则** | Jim VandeHei *Smart Brevity*；Paul Graham；[Boomerang 4000 万封邮件长度研究](https://www.boomeranggmail.com/blog/7-tips-for-getting-more-responses-to-your-emails-with-data/) | Boomerang 研究显示 **50–125 词**区间回复率最高；移动端快速浏览是常态，能 3 句说清绝不写 3 段 |
+| **低摩擦兴趣型 CTA** | [Gong Labs 30.4 万封冷邮件 CTA 研究](https://www.gong.io/blog/cold-email-cta/) | 兴趣型轻提问的正面回复率显著高于首触硬约时间；禁用 `"thoughts?"` 与指责式催促 |
 
 ---
 

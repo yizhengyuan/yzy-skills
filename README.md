@@ -102,13 +102,13 @@
 
 [**完整说明与架构文档见 `care-crm-skills/README.md`**](./care-crm-skills/README.md)
 
-`care-crm-skills` 将商务拓展、学术交流、媒体公关与生态合作中的「找人 → 背调 → 触达 → 跟进（**C**urate · **A**udit · **R**each · **E**ngage）」抽象为**零业务硬编码、零外部重依赖**的完整开源 Agent Skills 四件套（**v1.4**，支持海外公开网 + 国内平台双适配，并打通 `E → C` 复盘回流飞轮）：
+`care-crm-skills` 将商务拓展、学术交流、媒体公关与生态合作中的「找人 → 背调 → 触达 → 跟进（**C**urate · **A**udit · **R**each · **E**ngage）」抽象为**基于本地文件、零业务硬编码、零外部重依赖**的开源 Agent 工作流技能四件套（**v1.5**，非托管数据库 CRM；支持海外公开网 + 国内平台双适配、跨项目全局退出锁与 `E → C` 复盘回流）：
 
 - **[`care-curate`](./care-crm-skills/care-curate/SKILL.md)**：围绕用户自建的 `project_profile.yaml` 与标杆种子执行机构/个人双轨寻源或存量名单补全，支持海外公开网与国内主流社媒/工商平台双适配器，内置反猜测邮箱铁律、多维归一化去重、7 项硬质检与去偏置交接脚本。
 - **[`care-audit`](./care-crm-skills/care-audit/SKILL.md)**：不绑定特定厂商或固定多模型——仅有 1 个模型（如 **ChatGPT Desktop Codex 模式**）时自动运行 **Tier 1 单模型双轮隔离**（Pass 1 中立采集禁定级 → Pass 2 怀疑论独立验真），具备 2 个或 3 个以上模型时自动升级为交叉校验或去标识双盲仲裁；内置 **3 项核心维度 + 5 套可插拔风险包（含国内商事与内容合规包）**、**国内「采审分离」结构化证据卡导入**、**一手 URL/证据卡双重硬门槛**与 **Group A / B 极简拍板卡**。
-- **[`care-reach`](./care-crm-skills/care-reach/SKILL.md)**：承接背调放行名单（强制拦截高风险），融合经典破冰法则与百万级回复率实证数据，内置 **4 套可插拔场景蓝图 × 6 大海内外渠道**（极简/正式邮件、LinkedIn、X/Instagram、小红书/抖音/B站、微信）与「反 AI 套话 + 跨稿反群发相似度」自动质检，**严格仅输出待人工审核草稿、绝不自动群发**。
-- **[`care-engage`](./care-crm-skills/care-engage/SKILL.md)**：管理首触之后的全生命周期互动，内置**判读与起草分离**的 8 类对方行为状态机、**原文证据承诺台账与逾期预警**、**开口前信息补齐简报 + 信任公式草稿教练点评**、分渠道跟进硬上限、永久 `Do-Not-Contact` 锁、反催促/防重复/单请求质检，以及将婉拒归因与转介线索自动回流至 `care-curate` 的闭环飞轮。
-- **开箱即用**：全部 12 个自动化脚本均基于裸 `python3`（3.9+）标准库运行，默认导出 UTF-8-SIG `.csv` 与结构化 Markdown 报告；环境装有 `openpyxl` 时自动额外生成多 Sheet `.xlsx`。
+- **[`care-reach`](./care-crm-skills/care-reach/SKILL.md)**：承接背调放行名单（强制拦截高风险与跨项目全局退出名单），内置 **4 套可插拔场景蓝图 × 6 大海内外渠道**、**个性化锚点 URL+原句硬门槛**与「反 AI 套话 + 跨稿反群发相似度」自动质检，**严格仅输出待人工审核草稿、绝不自动发送**。
+- **[`care-engage`](./care-crm-skills/care-engage/SKILL.md)**：管理首触之后的全生命周期互动，内置**判读与起草分离**的对方行为状态机、**非法输入即时报错退出**、**跨项目全局 `Do-Not-Contact` 双向同步**、**`engage_config.yaml` 配置直读**、**原文承诺台账与逾期预警**、**信任公式草稿教练点评**、上游 `care-curate` 回流以及 `purge_entity.py` 本地擦除工具。
+- **开箱即用与端到端冒烟验证**：全部 **13 个自动化脚本**均基于裸 `python3`（3.9+）标准库运行，默认导出 UTF-8-SIG `.csv` 与结构化 Markdown（装有 `openpyxl` 时自动增出 `.xlsx`）；运行 `python3 care-crm-skills/examples/run_smoke_test.py` 可一键验证全部四阶段端到端契约。
 
 #### CARE 模型理念一页纸（Use Agents to scale care, not spam.）
 

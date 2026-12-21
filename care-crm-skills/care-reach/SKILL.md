@@ -41,9 +41,9 @@ description: >
 
 可参考 [`templates/reach_profile.example.yaml`](./templates/reach_profile.example.yaml) 保存至 `workspace/reach_profile.yaml`。
 
-### Step 2：背调门控准入与渠道分流
+### Step 2：背调门控 + 全局退出拦截与渠道分流
 
-运行前置脚本，把 `care-audit` 的 `final_verdicts.json` 与 `care-curate` 的公开联系表对齐，自动拦截 `High Risk` 与未拍板 `Needs Review` 对象，并为每位获准对象分配推荐渠道与个性化研究槽位：
+运行前置脚本，把 `care-audit` 的 `final_verdicts.json`、`care-curate` 的公开联系表与跨项目全局退出名单（默认 `~/.care/do_not_contact.json`，可通过 `--dnc-file` 覆写）对齐，自动拦截 `global_do_not_contact`、`High Risk` 与未拍板 `Needs Review` 对象，统一使用跨批次稳定 `entity_uid` 作为 `target_id`，并为每位获准对象分配推荐渠道与锚点证据槽位：
 
 ```bash
 python3 ./scripts/prepare_reach_brief.py \
@@ -58,8 +58,8 @@ python3 ./scripts/prepare_reach_brief.py \
 
 阅读 [`references/outreach_principles.md`](./references/outreach_principles.md)，在动笔写任何一句话之前，先为每个对象确认 **1–2 个高信噪比真实锚点**（例如对方近 6 个月的一篇文章、一次访谈、一个具体项目或开源作品中的某一具体观点）：
 
-- **绝不编造**：严禁凭印象捏造「拜读了您的某篇大作」；找不到具体一手锚点时，坦诚围绕双方共同关注的细分真问题切入，并标注 `anchor_verified: false` 提醒人工补录；
-- **绝不过度奉承**：不要连夸 3–4 句履历、母校或头衔（实证表明过度个性化反而暴露机器生成感、拉低回复率）；
+- **一手锚点证据门槛（与背调同级严苛）**：严禁凭印象捏造「拜读了您的某篇大作」。凡在草稿中引用对方作品、文章、笔记或演讲，**必须同时填入合法的 `anchor_source_url` 与原文摘录 `anchor_quote`**；`lint_outreach_drafts.py` 默认将 `anchor_verified` 设为 `false`，引用对方作品却缺来源链接或原句的草稿会直接判 `FAIL`；
+- **绝不过度奉承**：不要连夸 3–4 句履历、母校或头衔（堆砌赞美容易暴露模板感、引发对方防备）；
 - **先暖再触（社媒渠道必做）**：对于 LinkedIn、X、Instagram、小红书、抖音等社媒对象，在草稿前自动附上 **3-2-1 预热清单**（提前 1–3 天点赞/留 1 条有实质内容的公开评论，再发私信）。
 
 ### Step 4：按场景蓝图与渠道规范起草
@@ -89,12 +89,13 @@ python3 ./scripts/lint_outreach_drafts.py \
   --max-similarity 0.72
 ```
 
-脚本自动检查 **5 项硬质量指标**：
-1. **渠道字数/词数红线**：不同渠道自动套用各自上限，超长即报警；
-2. **AI 套话与低回复词扫描**：自动命中中英文高频垃圾感/AI 味禁用表达；
-3. **首触高摩擦元素拦截**：自动检测首触是否混入日历预约链接（`calendly.com`/`cal.com` 等）或超过 1 个外链；
-4. **未替换占位符扫描**：彻底拦截 `[Name]`、`{{company}}`、`TBD`、`【填入...】` 等未完成占位符；
-5. **批量雷同度反群发审计（Anti-Blast Check）**：批量 ≥ 2 份草稿时，逐对计算文本相似度；超过阈值（默认 `0.72`）直接标红，倒逼重写每条草稿的真实个性化锚点。
+脚本自动检查 **6 项硬质量指标**：
+1. **全局 DNC 与渠道合法性校验**：命中全局退出名单或传入未定义渠道键直接报 `FAIL`；
+2. **渠道字数/词数提醒**：不同渠道自动套用各自上限，超长即提示人工精简；
+3. **AI 套话与低回复词扫描**：自动命中中英文高频垃圾感/AI 味禁用表达（支持 `--profile` 导入自定义禁词）；
+4. **首触高摩擦元素拦截**：自动检测首触是否混入日历预约链接（`calendly.com`/`cal.com` 等）、社媒私信外链或小红书/抖音站外导流风险；
+5. **个性化锚点一手证据硬门槛**：默认 `anchor_verified: false`；凡正文引用对方作品/文章/笔记却缺合法 `anchor_source_url` 或 `anchor_quote`，直接报 `FAIL`；
+6. **未替换占位符与批量雷同度审计（Anti-Blast Check）**：拦截 `[Name]`/`TBD` 占位符；批量 ≥ 2 份草稿时逐对计算文本相似度，超过阈值（默认 `0.72`）直接标 `FAIL`。
 
 质检通过后自动导出：
 - `reach_drafts_review.csv`（UTF-8-SIG，含人工审阅列 `human_approval_status`，默认 `PENDING_REVIEW`）

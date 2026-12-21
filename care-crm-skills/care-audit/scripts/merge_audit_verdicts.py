@@ -251,6 +251,7 @@ def main() -> int:
         rec = merged_by_id[aid]
         final_records.append({
             "audit_id": aid,
+            "entity_uid": meta.get("entity_uid", ""),
             "source_entity_id": meta.get("source_entity_id", ""),
             "entity_type": meta.get("entity_type", ""),
             "name": meta.get("name", ""),

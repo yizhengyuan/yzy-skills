@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """
-CARE Engage — Anti-Nag, DNC-Protected Follow-Up Draft Linter & Review Exporter.
+CARE Engage — Anti-Nag, Global-DNC & Config-Aware Follow-Up Draft Linter (stdlib-first).
 
 Strictly draft-only (never sends). Checks every drafted follow-up or reply
 against 6 CARE relationship-respect rules:
-  1. Permanent Do-Not-Contact & hard follow-up cap check against ledger.
-  2. Anti-nag & guilt-trip phrase blacklist ("just checking in", "bumping this",
-     "did you see my last email", "I never heard back", "您看到了吗", "怎么还没回复").
+  1. Global & Ledger Permanent Do-Not-Contact + hard follow-up cap + valid channel check.
+  2. Anti-nag & guilt-trip phrase blacklist (defaults + custom phrases from `--config`).
   3. Anti-copy-paste check against `last_sent_excerpt` for silent follow-ups
-     (ensures each bump adds new value or executes a graceful close).
+     (threshold configurable via `--config` or `--max-repeat-similarity`).
   4. Channel length limits & domestic social off-platform contact guard.
-  5. Single-ask / low-reply-cost check (flags >= 3 questions in one message) &
+  5. Single-ask / low-reply-cost check (flags > max_questions in one message) &
      ledger `missing_info` pre-send reminder.
   6. Unresolved placeholder guard (`[Name]`, `{{...}}`, `TBD`, `【填入...】`).
 
@@ -26,10 +25,12 @@ import argparse
 import csv
 import difflib
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 try:
     import openpyxl  # type: ignore
@@ -74,6 +75,13 @@ FOLLOWUP_CAPS: dict[str, dict[str, int]] = {
     "wechat": {"en_words": 75, "zh_chars": 150},
 }
 
+LEGAL_SUFFIXES = {
+    "ltd", "limited", "inc", "incorporated", "llc", "llp", "plc", "corp",
+    "corporation", "co", "company", "gmbh", "ag", "sa", "sarl", "bv", "nv",
+    "pty", "foundation", "trust", "charity", "cic", "cio", "association",
+    "institute", "the",
+}
+
 PLACEHOLDER_RE = re.compile(r"(\{\{[^}]+\}\}|\[(?:Name|First Name|Company|Date|Link|Insert[^\]]*)\]|【(?:填入|此处|待补)[^】]*】|\bTBD\b|\bTODO\b)", flags=re.IGNORECASE)
 DOMESTIC_OFFPLATFORM_RE = re.compile(r"(加我微信|加个微信|微信号|v信|加v|\+v\b|vx[:：\s]*[a-z0-9_\-]|1[3-9]\d{9})", flags=re.IGNORECASE)
 URL_RE = re.compile(r"https?://\S+", flags=re.IGNORECASE)
@@ -97,6 +105,114 @@ CSV_COLUMNS = [
 
 def clean(val: Any) -> str:
     return "" if val is None else str(val).strip()
+
+
+def norm_key(text: str) -> str:
+    cleaned = re.sub(r"[^\w\s]", " ", clean(text).lower(), flags=re.UNICODE)
+    tokens = [t for t in cleaned.split() if t and t not in LEGAL_SUFFIXES]
+    return " ".join(tokens) if tokens else " ".join(cleaned.split())
+
+
+def normalize_email(val: str) -> str:
+    s = clean(val).lower()
+    return s if "@" in s else ""
+
+
+def normalize_url_key(url: str) -> str:
+    val = clean(url).lower()
+    if not val:
+        return ""
+    if "://" not in val:
+        val = "https://" + val
+    p = urlparse(val)
+    host = (p.netloc or "").split(":")[0]
+    if host.startswith("www."):
+        host = host[4:]
+    path = (p.path or "").rstrip("/")
+    return f"{host}{path}" if host else ""
+
+
+def resolve_dnc_path(cli_path: str | None, disable: bool) -> Path | None:
+    if disable:
+        return None
+    if cli_path:
+        return Path(cli_path).expanduser()
+    env_p = os.environ.get("CARE_DNC_FILE", "").strip()
+    if env_p:
+        return Path(env_p).expanduser()
+    return Path.home() / ".care" / "do_not_contact.json"
+
+
+def load_global_dnc(path: Path | None) -> list[dict[str, Any]]:
+    if not path or not path.exists():
+        return []
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    entries = raw.get("entries") if isinstance(raw, dict) else raw
+    return [e for e in entries if isinstance(e, dict)] if isinstance(entries, list) else []
+
+
+def match_global_dnc(tid: str, name: str, org: str, dest: str, dnc_entries: list[dict[str, Any]]) -> str:
+    n_name = norm_key(name)
+    n_org = norm_key(org)
+    email = normalize_email(dest)
+    u_key = normalize_url_key(dest) if not email and dest else ""
+    for e in dnc_entries:
+        e_uid = clean(e.get("entity_uid")).lower()
+        if e_uid and tid.lower() == e_uid:
+            return f"uid:{e_uid}"
+        e_emails = {normalize_email(x) for x in (e.get("emails") or []) if normalize_email(x)}
+        if email and email in e_emails:
+            return f"email:{email}"
+        e_urls = {normalize_url_key(x) for x in (e.get("urls") or []) if normalize_url_key(x)}
+        if u_key and u_key in e_urls:
+            return f"url:{u_key}"
+        e_name = norm_key(str(e.get("norm_name") or e.get("name") or ""))
+        e_org = norm_key(str(e.get("norm_org") or e.get("organization") or ""))
+        if e_name and n_name == e_name:
+            if not e_org or not n_org or n_org == e_org:
+                return f"name:{e.get('name') or e_name}"
+    return ""
+
+
+def parse_lint_config(path: Path | None) -> dict[str, Any]:
+    out: dict[str, Any] = {"forbidden_nag_phrases": [], "max_repeat_similarity": None, "max_questions": None}
+    if not path or not path.exists():
+        return out
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".json":
+        raw = json.loads(text)
+        pol = raw.get("policies") or raw
+        if isinstance(pol.get("forbidden_nag_phrases"), list):
+            out["forbidden_nag_phrases"] = [clean(x) for x in pol["forbidden_nag_phrases"] if clean(x)]
+        if pol.get("max_repeat_similarity_vs_last_touch") is not None:
+            out["max_repeat_similarity"] = float(pol["max_repeat_similarity_vs_last_touch"])
+        if pol.get("max_questions_per_draft") is not None:
+            out["max_questions"] = int(pol["max_questions_per_draft"])
+        return out
+
+    in_nag_list = False
+    for raw_line in text.splitlines():
+        line = raw_line.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        stripped = line.strip()
+        if re.match(r"^forbidden_nag_phrases:\s*$", stripped):
+            in_nag_list = True
+            continue
+        if in_nag_list:
+            m = re.match(r"^\s*-\s+(.+)$", line)
+            if m:
+                out["forbidden_nag_phrases"].append(m.group(1).strip().strip('"').strip("'"))
+                continue
+            elif not line.startswith("    ") and not line.startswith("\t"):
+                in_nag_list = False
+        m_sim = re.match(r"^max_repeat_similarity_vs_last_touch:\s*([0-9.]+)\s*$", stripped)
+        if m_sim:
+            out["max_repeat_similarity"] = float(m_sim.group(1))
+        m_q = re.match(r"^max_questions_per_draft:\s*(\d+)\s*$", stripped)
+        if m_q:
+            out["max_questions"] = int(m_q.group(1))
+    return out
 
 
 def measure_length(text: str, language: str) -> tuple[int, str, str]:
@@ -185,12 +301,15 @@ def build_md(audited: list[dict[str, Any]]) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Lint CARE Engage follow-up/reply drafts for DNC compliance, anti-nagging, and value-add freshness.")
+    parser = argparse.ArgumentParser(description="Lint CARE Engage follow-up/reply drafts for DNC compliance, config rules, anti-nagging, and value-add freshness.")
     parser.add_argument("--input", required=True, help="Follow-up drafts JSON file (list or {'drafts': [...]})")
     parser.add_argument("--ledger", help="Optional relationship_ledger.json to enforce DNC lock, follow-up caps, and anti-repeat check")
+    parser.add_argument("--config", help="Optional engage_config.yaml or .json to import custom forbidden_nag_phrases and thresholds")
+    parser.add_argument("--dnc-file", help="Global Do-Not-Contact JSON path (default: $CARE_DNC_FILE or ~/.care/do_not_contact.json)")
+    parser.add_argument("--no-global-dnc", action="store_true", help="Disable global Do-Not-Contact check (not recommended)")
     parser.add_argument("--output-dir", required=True, help="Output directory for review CSV/XLSX/MD and lint_report.json")
-    parser.add_argument("--max-repeat-similarity", type=float, default=0.70, help="Max similarity against last_sent_excerpt for silent follow-ups (default: 0.70)")
-    parser.add_argument("--max-questions", type=int, default=2, help="Warn when a single draft contains more than this many questions (default: 2; protects single-ask low reply friction)")
+    parser.add_argument("--max-repeat-similarity", type=float, default=None, help="Max similarity against last_sent_excerpt for silent follow-ups (default: config or 0.70)")
+    parser.add_argument("--max-questions", type=int, default=None, help="Warn when a single draft contains more than this many questions (default: config or 2)")
     parser.add_argument("--strict", action="store_true", help="Exit code 2 if any draft fails lint")
     parser.add_argument("--no-xlsx", action="store_true", help="Skip optional .xlsx output")
     args = parser.parse_args()
@@ -199,6 +318,17 @@ def main() -> int:
     drafts = raw.get("drafts") if isinstance(raw, dict) else raw
     if not isinstance(drafts, list):
         raise SystemExit("Input JSON must be a list of draft objects or {'drafts': [...]}.")
+
+    cfg = parse_lint_config(Path(args.config)) if args.config else parse_lint_config(None)
+    max_repeat_sim = args.max_repeat_similarity if args.max_repeat_similarity is not None else (cfg["max_repeat_similarity"] if cfg["max_repeat_similarity"] is not None else 0.70)
+    max_questions = args.max_questions if args.max_questions is not None else (cfg["max_questions"] if cfg["max_questions"] is not None else 2)
+
+    extra_nags = cfg["forbidden_nag_phrases"]
+    nag_en = sorted({p.lower() for p in NAG_PHRASES_EN + [x for x in extra_nags if not CJK_RE.search(x)]})
+    nag_zh = sorted({p for p in NAG_PHRASES_ZH + [x for x in extra_nags if CJK_RE.search(x)]})
+
+    dnc_path = resolve_dnc_path(args.dnc_file, args.no_global_dnc)
+    dnc_entries = load_global_dnc(dnc_path)
 
     ledger_by_id: dict[str, dict[str, Any]] = {}
     if args.ledger and Path(args.ledger).exists():
@@ -213,6 +343,7 @@ def main() -> int:
         tid = clean(d.get("target_id")) or f"FU-{idx:04d}"
         lrec = ledger_by_id.get(tid, {})
         name = clean(d.get("recipient_name") or lrec.get("recipient_name"))
+        org = clean(d.get("organization") or lrec.get("organization"))
         channel = clean(d.get("channel") or lrec.get("channel") or "email_direct").lower()
         action_type = clean(d.get("action_type") or lrec.get("next_action") or "send_value_add_bump")
         lang = clean(d.get("language") or "en")
@@ -226,7 +357,15 @@ def main() -> int:
         if not body:
             errors.append("empty_body")
 
-        # Gate 1: Permanent DNC & cap enforcement
+        # Gate 1: Global DNC, Ledger DNC, cap enforcement & valid channel
+        gdnc_hit = match_global_dnc(tid, name, org, dest, dnc_entries)
+        if gdnc_hit:
+            errors.append(f"blocked_global_do_not_contact ({gdnc_hit})")
+        if channel not in FOLLOWUP_CAPS:
+            errors.append(f"unknown_channel:{channel}")
+            caps = FOLLOWUP_CAPS["email_direct"]
+        else:
+            caps = FOLLOWUP_CAPS[channel]
         if lrec:
             if bool(lrec.get("do_not_contact")) or clean(lrec.get("status")) == "hard_opt_out":
                 errors.append("blocked_permanent_do_not_contact")
@@ -240,10 +379,10 @@ def main() -> int:
         # Gate 2: Anti-nag & guilt-trip phrase scan
         combined = "\n".join([subject, body])
         combined_low = combined.lower()
-        for ph in NAG_PHRASES_EN:
+        for ph in nag_en:
             if ph in combined_low:
                 errors.append(f"nag_phrase_detected:{ph}")
-        for ph in NAG_PHRASES_ZH:
+        for ph in nag_zh:
             if ph in combined:
                 errors.append(f"nag_phrase_detected:{ph}")
         if re.match(r"^(在吗|你好|您好)[？?！!。.]?$", body):
@@ -253,11 +392,10 @@ def main() -> int:
         last_sent = clean(lrec.get("last_sent_excerpt"))
         if last_sent and body and action_type in ("send_value_add_bump", "send_graceful_close"):
             sim = difflib.SequenceMatcher(None, norm_text(last_sent), norm_text(body)).ratio()
-            if sim >= args.max_repeat_similarity:
-                errors.append(f"repeat_copy_paste_no_new_value (similarity={sim:.2f} >= {args.max_repeat_similarity:.2f})")
+            if sim >= max_repeat_sim:
+                errors.append(f"repeat_copy_paste_no_new_value (similarity={sim:.2f} >= {max_repeat_sim:.2f})")
 
         # Gate 4: Length cap & domestic social off-platform contact guard
-        caps = FOLLOWUP_CAPS.get(channel, FOLLOWUP_CAPS["email_direct"])
         cnt, mkey, mlabel = measure_length(body, lang)
         if cnt > caps.get(mkey, 260):
             warnings.append(f"length_exceeds_{channel}_followup_cap ({mlabel} > {caps[mkey]})")
@@ -267,8 +405,8 @@ def main() -> int:
         # Gate 5: Single-ask / low-reply-cost question count & unresolved missing_info check
         body_no_urls = URL_RE.sub("", body)
         q_count = len(re.findall(r"[?？]+", body_no_urls))
-        if q_count > args.max_questions:
-            warnings.append(f"too_many_questions_high_reply_friction ({q_count} > {args.max_questions}; keep to 1 clear low-friction ask)")
+        if q_count > max_questions:
+            warnings.append(f"too_many_questions_high_reply_friction ({q_count} > {max_questions}; keep to 1 clear low-friction ask)")
         missing_info = lrec.get("missing_info") or []
         if isinstance(missing_info, list) and missing_info:
             warnings.append(f"contact_has_unresolved_missing_info ({'; '.join(str(x) for x in missing_info)})")
@@ -329,6 +467,9 @@ def main() -> int:
     }
     report = {
         "status": "ok" if summary["fail"] == 0 else "lint_failed",
+        "config_used": str(args.config) if args.config else "defaults",
+        "max_repeat_similarity": max_repeat_sim,
+        "max_questions": max_questions,
         "summary": summary,
         "outputs": {
             "review_csv": str(csv_path),

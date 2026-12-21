@@ -9,7 +9,7 @@
 | 维度 | 核心著作与实证来源 | 落地到 `care-engage` 的核心规则 |
 | :--- | :--- | :--- |
 | **高信任关系与草稿教练标尺** | David Maister, Charles H. Green & Robert M. Galford *The Trusted Advisor*（信任公式） | $T = \frac{\text{Credibility（可信度）} + \text{Reliability（可靠性）} + \text{Intimacy（亲近感）}}{\text{Self-Orientation（自我导向）}}$。直接作为「草稿教练点评（Coach Critique）」的 4 维核心标尺：少谈"我想要"，多守承诺与降低对方心理负担 |
-| **跟进的真实价值与硬上限** | Backlinko（1200 万封邮件）、Yesware、Gong 实证 | 1 次恰当跟进常使回复率翻倍（~91% 邮件打开发生在 24 小时内，未回多半只是被淹没）；但超过上限后回报骤降且招致反感——**必须设硬停止线** |
+| **跟进的真实价值与硬上限** | [Backlinko 1200 万封外联邮件研究](https://backlinko.com/outreach-emails-study)、[Yesware 邮件跟进频率研究](https://www.yesware.com/blog/sales-email-frequency-guide/) | Backlinko 实证显示恰当跟进常使回复率翻倍，Yesware 数据指出约 91% 被打开的邮件在发出后 24 小时内打开（未回多半是被淹没）；但超过上限后回报骤降且招致反感——**必须设硬停止线** |
 | **微价值跟进 vs 懒惰催促** | Adam Grant *Give and Take*；Gong / Lavender 语料研究 | `"Just checking in"` / `"Bumping this"` 与「您看到了吗」零信息增量，把思考负担丢回对方；每次跟进必须先带**新信息、新角度或清晰收尾选项** |
 | **互惠与承诺一致** | Robert Cialdini *Influence*（《影响力》） | 清晰记录「我方答应了什么 / 对方答应了什么」并按期履约，是建立高可靠性（Reliability）的最快路径；且必须以**对方原文**为据，防一厢情愿 |
 | **高语境轻提问挖真实顾虑** | Neil Rackham *SPIN Selling*（仅取提问方法，弃用催单漏斗） | 当对方表现出「有条件兴趣 / 追问细节（`curious_asking_info`）」时，不急着猛推方案，而是用 1 个低摩擦轻提问厘清其真实顾虑或限制条件 |

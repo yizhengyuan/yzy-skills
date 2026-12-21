@@ -1,6 +1,6 @@
 # CARE Architecture & Design Notes
 
-本文档说明 **CARE Skills**（v1.4 Closed-Loop 4-Stage Edition: Curate · Audit · Reach · Engage）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新渠道适配器。
+本文档说明 **CARE Skills**（v1.5 Hardened Closed-Loop 4-Stage Edition: Curate · Audit · Reach · Engage）的核心架构决策，帮助团队理解其基于文件的工作流边界，以及如何按需扩展新引擎、新风险包与新渠道适配器。
 
 ---
 
@@ -59,7 +59,7 @@
   - 聚焦海外公开互联网、政府/企业/慈善官方注册库（如 Companies House、SEC EDGAR、Charity Commission、OFAC/EU/UK Sanctions）、学术索引（ORCID、Crossref）与主流英文/多语种权威媒体。
 - **Phase 2（已内置）**：`domestic_platforms.md`
   - 面向中国大陆公开信用/司法库（国家企业信用信息公示系统、信用中国、裁判文书网/执行公开网）、授权登录态浏览器社媒采集（小红书、抖音、B 站、微博、知乎、企查查/天眼查等）以及微信封闭墙人机协同回收。
-  - 核心落地机制为「**采审分离（Capture-vs-Audit Separation）**」：采集端仅用中性指令搬运客观事实并落盘为标准化证据卡，经 `ingest_evidence_cards.py` 去偏置校验后注入 `care-audit` 现有三档仲裁与合流脚本，核心流水线 100% 复用。
+  - 核心落地机制为「**采审分离（Capture-vs-Audit Separation）**」：采集端仅用中性指令搬运客观事实并落盘为标准化证据卡，经 `ingest_evidence_cards.py` 去偏置校验后注入 `care-audit` 现有三档仲裁与合流脚本，直接复用核心流水线。
 
 ---
 
@@ -67,8 +67,8 @@
 
 为了确保 CARE 的后半段真正做到 *"Use Agents to scale care, not spam"*，`care-reach` 通过两道工程闸门锁死边界：
 
-1. **背调门控准入（`prepare_reach_brief.py`）**：默认只放行 `care-audit` 判定为 `Pass` 或经人工显式批准的 `Needs Review` 对象，代码级拦截全部 `High Risk` 记录；同时自动按对象公开入口分流至 6 大海内外渠道，并为社媒私信标记 3-2-1 预热计划。
-2. **反 AI 味与反群发质检（`lint_outreach_drafts.py`）**：严格只输出人工审阅草稿包（绝不自动发送），自动扫描渠道字数上限、中英文 AI 油腻套话、首触日历链接/国内社媒站外引流风险、残余占位符，并用跨稿相似度比对（默认阈值 `0.72`）拦截伪装成个性化的群发模板。
+1. **背调 + 全局退出双重门控与稳定 ID（`prepare_reach_brief.py`）**：启动时读取跨项目全局退出名单（默认 `~/.care/do_not_contact.json`），命中即归入 `blocked_entities`（`reason: global_do_not_contact`）；默认只放行 `care-audit` 判定为 `Pass` 或经人工显式批准的 `Needs Review` 对象，代码级拦截全部 `High Risk` 记录；同时采用基于规范化姓名+机构/域名的确定性哈希 `entity_uid` 作为持久 `target_id`，避免多批次 `PER-0001` 冲突。
+2. **锚点证据门槛 + 反群发质检（`lint_outreach_drafts.py`）**：严格只输出人工审阅草稿包（绝不自动发送），`anchor_verified` 默认设为 `False`，凡正文引用对方作品/文章却缺少合法 `anchor_source_url` 与 `anchor_quote` 一律报 `FAIL`；同时扫描全局 DNC、未知渠道、渠道字数、中英文 AI 套话、首触日历/站外引流风险、残余占位符，并用跨稿相似度比对（默认阈值 `0.72`）拦截模板群发。
 
 ---
 
@@ -76,9 +76,9 @@
 
 传统 CRM 往往鼓励无限自动跟进并按「我方发了几封邮件」制造虚假进度；`care-engage` 延续 Stage 2 `care-audit` 的「采审分离」与「一手依据硬门槛」基因，通过本地有状态台账与硬编码纪律实现反向约束：
 
-1. **判读与起草分离 + 对方行为状态机（`update_relationship_ledger.py`）**：状态只按「对方做了什么」定义；面对高语境模糊回复先盲态摘录原话再起草，防止确认偏误把客套婉拒错判成意向；按渠道强锁跟进上限（如邮件最多 3 轮、微信/小红书/X 最多 1 轮），最后一轮自动切换为「体面收尾」，达上限自动归档；任何 `hard_opt_out` 永久写入 `do_not_contact: true` 不可逆锁死。
-2. **原文承诺台账与两层跟进指导**：追踪 `owner: us | them` 双方承诺与到期预警，凡对方承诺缺 `source_quote` 原文引用一律标记未核实；指导拆为「Layer 1 开口前信息补齐简报（含 `missing_info` 缺口）」与「Layer 2 信任公式草稿教练点评（*The Trusted Advisor*）」。
-3. **反催促单请求质检与上游回流（`lint_followup_drafts.py` + `curate_feedback_summary.md`）**：拦截发往 DNC/达上限对象草稿、催促黑名单、复制粘贴重复跟进及国内私信站外导流，并对单封 ≥ 3 个问号（拉高对方回复成本）或存在未解决 `missing_info` 发出告警；同时自动汇总 `outcome_reason` 婉拒归因与 `referral_leads` 转介线索回流给 Stage 1 `care-curate`，让 CARE 形成 `C → A → R → E → C` 自校准飞轮。
+1. **判读与起草分离 + 严校验状态机与全局 DNC 同步（`update_relationship_ledger.py`）**：状态只按「对方做了什么」定义（8 类核心状态 + `closed_no_reply` 归档终态）；任何非法 `status`、缺失 `last_touch_date`、未知渠道或非法承诺 `owner` 均直接以退出码 `2` 报错中止；支持 `--config engage_config.yaml` 动态配置各渠道跟进上限与间隔，最后一轮自动切换为体面收尾，达上限自动归档；任何 `hard_opt_out` 双向同步写入 `~/.care/do_not_contact.json` 实现跨项目永久拦截。
+2. **原文承诺台账、两层指导与本地擦除（`purge_entity.py`）**：追踪 `owner: us | them` 双方承诺与到期预警，凡对方承诺缺 `source_quote` 原文引用一律标记未核实；指导拆为「Layer 1 开口前信息补齐简报（含 `missing_info` 缺口）」与「Layer 2 信任公式草稿教练点评（*The Trusted Advisor*）」；配套 `purge_entity.py` 支持一键擦除单实体本地工作区记录（默认保留最小 DNC 防误重发条目）。
+3. **反催促单请求质检与上游回流（`lint_followup_drafts.py` + `curate_feedback_summary.md`）**：读取 `--config` 与全局 DNC，拦截发往 DNC/达上限对象草稿、催促黑名单、复制粘贴重复跟进及国内私信站外导流，并对单封超过问号上限（默认 `> 2`）或存在未解决 `missing_info` 发出告警；同时自动汇总 `outcome_reason` 婉拒归因与 `referral_leads` 转介线索回流给 Stage 1 `care-curate`。
 
 ---
 

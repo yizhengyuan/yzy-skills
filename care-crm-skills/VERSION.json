@@ -1,0 +1,13 @@
+{
+  "suite": "care-crm-skills",
+  "version": "1.5",
+  "updated_at": "2026-12-21",
+  "stages_released": [
+    "care-curate",
+    "care-audit",
+    "care-reach",
+    "care-engage"
+  ],
+  "scripts_count": 13,
+  "smoke_test_command": "python3 care-crm-skills/examples/run_smoke_test.py"
+}
