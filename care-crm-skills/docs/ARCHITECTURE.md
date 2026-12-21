@@ -1,6 +1,6 @@
 # CARE Architecture & Design Notes
 
-本文档说明 **CARE Skills**（v1.2 Curate + Audit + Reach · Overseas & Domestic Edition）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新渠道适配器。
+本文档说明 **CARE Skills**（v1.3 Complete 4-Stage Edition: Curate · Audit · Reach · Engage）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新渠道适配器。
 
 ---
 
@@ -72,7 +72,16 @@
 
 ---
 
-## 6. 脚本设计约定（跨宿主兼容性）
+## 6. Stage 4（`care-engage`）设计边界：关系节奏上限与永久退出保护
+
+传统 CRM 往往鼓励无限自动跟进直到成交或拉黑；`care-engage` 通过本地有状态台账与硬编码纪律实现反向约束：
+
+1. **状态机台账引擎（`update_relationship_ledger.py`）**：将全部联系人映射到 8 类标准状态；按渠道强锁跟进上限（如邮件最多 3 轮、微信/小红书/X 最多 1 轮），最后一轮自动切换为「体面收尾（Graceful Close）」，达上限后自动归档为 `closed_no_reply`；任何 `hard_opt_out` 永久写入 `do_not_contact: true` 不可逆锁死。
+2. **反催促质检器（`lint_followup_drafts.py`）**：强制拦截发往 DNC 或已达上限对象的草稿，扫描 `"just checking in"` / `"bumping this"` / 「您看到了吗」等低质量催促词，并比对上次已发摘要防止复制粘贴空手跟进。
+
+---
+
+## 7. 脚本设计约定（跨宿主兼容性）
 
 所有脚本遵循以下工程约定，确保在 macOS / Linux / Windows 及沙箱化 Codex 环境中稳定执行：
 

@@ -6,14 +6,14 @@
 
 **CARE** 将商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 体系。
 
-本目录 **v1.2（三阶段全链路通用版：海外公开网 + 国内平台双适配）** 已完整开源前三个核心模块：
+本目录 **v1.3（完整四阶段 CARE Agent CRM 开源套件 · 海外公开网 + 国内平台双适配）** 已全部开源四个核心模块：
 
 | 阶段 | Skill 目录 | 核心能力 | 适用引擎 / 边界 |
 | :--- | :--- | :--- | :--- |
 | **C — Curate** | [`care-curate`](./care-curate/SKILL.md) | 种子发散寻源、存量名单补全、自动去重、一手来源校验、去偏置交接（支持海外公开网 + 国内社媒/工商双适配器） | 任意具备联网检索与 Python 执行能力的 Agent |
 | **A — Audit** | [`care-audit`](./care-audit/SKILL.md) | **引擎自适应**背景调查与风险核查（单模型双轮隔离 / 双模型交叉 / 多模型盲跑双盲仲裁）、5 套可插拔风险包、国内「采审分离」证据卡导入与极简二选一复核 | **1 个模型即可开跑**（如仅使用 ChatGPT Desktop Codex），多模型时自动升档 |
 | **R — Reach** | [`care-reach`](./care-reach/SKILL.md) | 高信任多渠道破冰起草（4 套可插拔场景蓝图 × 6 大海内外渠道：极简/正式邮件、LinkedIn、X/IG、小红书/抖音、微信）+ 背调门控准入 + 反 AI 套话与反群发雷同度质检 | **严格仅出草稿，绝不自动发送**；经人工审核后自行发出 |
-| **E — Engage** | *(Roadmap)* | 回复分类、关系沉淀与结构化后续跟进 | 计划后续版本开源 |
+| **E — Engage** | [`care-engage`](./care-engage/SKILL.md) | 8 类回复分类与应对、分渠道硬跟进上限（自动触发体面收尾与停手归档）、永久 Do-Not-Contact 锁死、反催促/反复制粘贴质检与沉睡老友零索取微问候 | **严格仅出草稿与行动清单**；绝不催促打扰，永久尊重退出权 |
 
 ---
 
@@ -46,10 +46,11 @@
 ### 方式一：通过 Skills CLI 一键安装（推荐）
 
 ```bash
-# 按需安装 care-curate / care-audit / care-reach
+# 按需安装 CARE 四件套
 npx skills add yizhengyuan/yzy-skills --skill care-curate
 npx skills add yizhengyuan/yzy-skills --skill care-audit
 npx skills add yizhengyuan/yzy-skills --skill care-reach
+npx skills add yizhengyuan/yzy-skills --skill care-engage
 ```
 
 ### 方式二：ChatGPT Desktop（Codex 模式） / Codex CLI 手动安装
@@ -60,6 +61,7 @@ mkdir -p ~/.codex/skills
 cp -R /tmp/yzy-skills/care-crm-skills/care-curate ~/.codex/skills/
 cp -R /tmp/yzy-skills/care-crm-skills/care-audit ~/.codex/skills/
 cp -R /tmp/yzy-skills/care-crm-skills/care-reach ~/.codex/skills/
+cp -R /tmp/yzy-skills/care-crm-skills/care-engage ~/.codex/skills/
 ```
 
 Windows PowerShell：
@@ -70,6 +72,7 @@ New-Item -ItemType Directory -Force -Path "$HOME\.codex\skills" | Out-Null
 Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-curate" "$HOME\.codex\skills\"
 Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-audit" "$HOME\.codex\skills\"
 Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-reach" "$HOME\.codex\skills\"
+Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-engage" "$HOME\.codex\skills\"
 ```
 
 或仅在当前项目工作区启用（项目级 Skill）：
@@ -79,12 +82,14 @@ mkdir -p .agents/skills
 cp -R /tmp/yzy-skills/care-crm-skills/care-curate .agents/skills/
 cp -R /tmp/yzy-skills/care-crm-skills/care-audit .agents/skills/
 cp -R /tmp/yzy-skills/care-crm-skills/care-reach .agents/skills/
+cp -R /tmp/yzy-skills/care-crm-skills/care-engage .agents/skills/
 ```
 
 重启或新建一个 Codex 会话后，直接用自然语言调用即可，例如：
 - 「用 `$care-curate` 帮我围绕这 5 个种子机构，按海外气候科技与建筑领域拓展 30 个候选对象并去重导出表格。」
 - 「用 `$care-audit` 对这份候选名单做背景核查，当前只用单模型模式，挂载商业品牌安全与国内商事合规两个风险包。」
 - 「用 `$care-reach` 基于背调通过的名单，按 `partnership_bd` 场景分别为邮件和小红书对象起草破冰草稿并跑反群发质检。」
+- 「用 `$care-engage` 更新这周的关系台账，生成今日待跟进与体面收尾清单，并起草零催促感的微价值跟进草稿。」
 
 ### 方式三：仅有网页端对话（无本地终端）时的轻量用法
 
@@ -150,26 +155,39 @@ care-crm-skills/
 │       ├── triage_and_anonymize.py         # 自动分流、去模型标识、乱序封存密钥
 │       ├── merge_audit_verdicts.py         # 机构联动、一手依据硬门槛校验（URL/证据卡）与合流
 │       └── export_audit_deliverables.py    # 导出全量/待复核 CSV、可选 XLSX 与 Markdown 报告
-└── care-reach/                             # Stage 3: 高信任多渠道破冰与定制触达（严格仅出草稿）
+├── care-reach/                             # Stage 3: 高信任多渠道破冰与定制触达（严格仅出草稿）
+│   ├── SKILL.md
+│   ├── references/
+│   │   ├── outreach_principles.md          # 经典破冰六大底层法则与百万级实证共识
+│   │   ├── scenario_playbooks.md           # 4 套可插拔场景蓝图（请教/邀约/合作/转介）
+│   │   └── channels/
+│   │       ├── README.md                   # 6 大渠道分流矩阵与预热规则
+│   │       ├── email_direct_and_formal.md  # 极简冷邮件 & 正式机构邀约信规范
+│   │       ├── social_overseas.md          # LinkedIn / X / Instagram（3-2-1 预热 + 短私信）
+│   │       └── social_domestic.md          # 小红书 / 抖音 / B 站 / 微信破冰与风控红线
+│   ├── templates/
+│   │   └── reach_profile.example.yaml      # 通用触达定制画像模板（虚构示例）
+│   └── scripts/
+│       ├── prepare_reach_brief.py          # 背调门控准入（拦截高风险）+ 渠道分流与锚点槽位
+│       └── lint_outreach_drafts.py         # 反 AI 套话、长度卡尺、风控与批量雷同度反群发质检
+└── care-engage/                            # Stage 4: 双向持续同行、节奏跟进与长期关系维系（严格仅出草稿）
     ├── SKILL.md
     ├── references/
-    │   ├── outreach_principles.md          # 经典破冰六大底层法则与百万级实证共识
-    │   ├── scenario_playbooks.md           # 4 套可插拔场景蓝图（请教/邀约/合作/转介）
-    │   └── channels/
-    │       ├── README.md                   # 6 大渠道分流矩阵与预热规则
-    │       ├── email_direct_and_formal.md  # 极简冷邮件 & 正式机构邀约信规范
-    │       ├── social_overseas.md          # LinkedIn / X / Instagram（3-2-1 预热 + 短私信）
-    │       └── social_domestic.md          # 小红书 / 抖音 / B 站 / 微信破冰与风控红线
+    │   ├── engage_principles.md            # 弱连接、沉睡关系维护、微价值跟进与无压迫收尾原则
+    │   ├── reply_taxonomy.md               # 8 类回复/关系状态分类与对应响应动作矩阵
+    │   ├── cadence_and_channels.md         # 分渠道硬跟进上限、间隔天数与事后致谢/长尾保鲜节奏
+    │   └── response_playbooks.md           # 全场景 EN/ZH 示范（微价值跟进/体面收尾/转交同事/婉拒留桥/零索取问候）
     ├── templates/
-    │   └── reach_profile.example.yaml      # 通用触达定制画像模板（虚构示例）
+    │   ├── engage_config.example.yaml      # 可定制跟进节奏与反催促禁词配置示例
+    │   └── relationship_ledger.example.json# 关系台账标准结构示例（虚构示例）
     └── scripts/
-        ├── prepare_reach_brief.py          # 背调门控准入（拦截高风险）+ 渠道分流与锚点槽位
-        └── lint_outreach_drafts.py         # 反 AI 套话、长度卡尺、风控与批量雷同度反群发质检
+        ├── update_relationship_ledger.py   # 状态机台账引擎：DNC 永久锁、硬上限自动收尾与今日待办队列
+        └── lint_followup_drafts.py         # DNC 拦截、反催促黑名单与防复制粘贴重复跟进质检
 ```
 
 ---
 
-## 典型端到端流水线（Curate → Audit → Reach）
+## 典型端到端流水线（C → A → R → E 四阶段全闭环）
 
 ```text
 1. 配置项目画像 (project_profile.yaml) + 种子对象
@@ -196,7 +214,13 @@ care-crm-skills/
 8. prepare_reach_brief.py（强制拦截 High Risk，对齐公开联系入口并分配渠道）
         │
         ▼  逐人补齐 1–2 个真实锚点 + 社媒 3-2-1 预热计划 + 按场景与渠道起草
-9. lint_outreach_drafts.py（字数/套话/占位符/风控/跨稿雷同度反群发质检）→ 人工审核包
+9. lint_outreach_drafts.py（字数/套话/占位符/风控/跨稿雷同度反群发质检）→ 人工审核发出
+        │
+        ▼  [care-engage · 严格仅出草稿，永久尊重退出权]
+10. update_relationship_ledger.py（8 类状态分类、DNC 永久锁、分渠道上限自动计算今日待办队列）
+        │
+        ▼  按状态起草微价值跟进 / 体面收尾 / 转交同事 / 婉拒留桥 / 沉睡老友零索取微问候
+11. lint_followup_drafts.py（DNC 硬拦截 + 反催促黑名单 + 防复制粘贴检查）→ 人工审核并回写台账
 ```
 
 ---
@@ -206,13 +230,14 @@ care-crm-skills/
 - [x] **v1.0**: `care-curate` + `care-audit`（Overseas Open-Web Edition，支持 Tier 1/2/3 自适应引擎与 4 套可插拔风险包）
 - [x] **v1.1**: 新增国内平台双适配器（`domestic_platforms`）、第 5 套「国内商事信用与内容合规」风险包、采审分离证据卡导入脚本（`ingest_evidence_cards.py`）与双重一手依据硬门槛
 - [x] **v1.2**: 开源 Stage 3 `care-reach`（高信任多渠道破冰起草：4 套可插拔场景 × 6 大海内外渠道 + 背调门控 + 反 AI 套话与反群发相似度质检，严格仅出草稿）
-- [ ] **v1.3**: 开源 Stage 4 `care-engage`（多轮往来跟进与关系节奏管理）
+- [x] **v1.3**: 开源 Stage 4 `care-engage`（8 类回复分类、分渠道硬跟进上限、永久 Do-Not-Contact 锁、反催促/防重复质检与长期沉睡关系零索取微问候）
 
 ---
 
 ## 免责声明与合规说明
 
-- `care-curate` 与 `care-audit` 仅用于对**公开可获取信息（OSINT）**进行结构化整理与风险提示，不构成法律意见、征信报告或合规背书。
+- `care-curate`、`care-audit`、`care-reach` 与 `care-engage` 仅用于对**公开可获取信息（OSINT）**进行结构化整理、风险提示及辅助起草个人/机构沟通草稿，不构成法律意见、征信报告或合规背书。
+- `care-reach` 与 `care-engage` **严格只生成人工审阅草稿与行动清单，不提供自动群发功能**；使用者须遵守目标地区反垃圾邮件法规（如 CAN-SPAM、GDPR、PECR 等）及各社交平台服务条款。
 - 使用者应遵守所在司法辖区及目标地区的数据隐私法规（如 GDPR、CCPA 等），严禁用于抓取非公开个人敏感数据或绕过平台访问控制。
 - 所有 `Needs Review`（需复核）与 `High Risk`（高风险）结果均为辅助决策建议，最终决定应由人工结合一手来源做出。
 

@@ -1,0 +1,52 @@
+# CARE Engage — Cadence & Anti-Nag Configuration Example (100% Synthetic)
+# Copy to workspace/engage_config.yaml and adjust for your own relationship style.
+
+project_name: "European Urban Timber & Climate Architecture Forum (Example)"
+timezone: "Asia/Shanghai"
+
+# Per-channel follow-up limits after initial Touch 1 (code-enforced by update_relationship_ledger.py)
+channel_cadence:
+  email_direct:
+    max_followups: 3
+    intervals_days: [4, 6, 8]      # Day +4 Value-Add -> Day +10 New Angle -> Day +18 Graceful Close
+  email_formal:
+    max_followups: 2
+    intervals_days: [6, 10]        # Day +6 Polite Update -> Day +16 Graceful Close
+  linkedin:
+    max_followups: 2
+    intervals_days: [5, 9]
+  x_dm:
+    max_followups: 1
+    intervals_days: [4]
+  instagram_dm:
+    max_followups: 1
+    intervals_days: [4]
+  xiaohongshu_dm:
+    max_followups: 1
+    intervals_days: [5]
+  douyin_dm:
+    max_followups: 1
+    intervals_days: [5]
+  wechat:
+    max_followups: 1
+    intervals_days: [4]
+
+# Long-term relationship & dormant-tie care intervals
+relationship_care:
+  post_collab_gratitude_hours: 48
+  timing_not_now_recheck_days: 90
+  dormant_tie_ping_days: 120
+
+# Anti-nag hard rules
+policies:
+  draft_only: true
+  permanent_do_not_contact_on_opt_out: true
+  max_repeat_similarity_vs_last_touch: 0.70
+  forbidden_nag_phrases:
+    - "just checking in"
+    - "bumping this"
+    - "did you see my last email"
+    - "i never heard back"
+    - "您看到了吗"
+    - "怎么还没回复"
+    - "在吗"
