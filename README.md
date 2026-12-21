@@ -2,15 +2,15 @@
 
 由 `yizhengyuan` 维护的可复用 AI Agent Skills 集合（兼容 Codex、Claude Code、Antigravity、Cursor 等），主要面向中文工作场景。
 
-> **在线介绍页（支持一键复制暗号与安装命令）**：
-> - `red-editorial-pdf` 展示页：https://yizhengyuan.github.io/yzy-skills/
-> - **CARE 模型专属官网（含在线定制工作台与完整指导手册）**：https://yizhengyuan.github.io/yzy-skills/care/
+> **在线介绍页（支持一键复制暗号、配置与安装命令）**：
+> - **落纸（`luozhi`，原 `red-editorial-pdf`）官网**：https://www.yizhengyuan.space/luozhi （GitHub Pages 镜像：https://yizhengyuan.github.io/yzy-skills/）
+> - **CARE 模型专属官网（含在线定制工作台与完整指导手册）**：https://www.yizhengyuan.space/care （GitHub Pages 镜像：https://yizhengyuan.github.io/yzy-skills/care/）
 
 ## 可用技能一览
 
 | Skill | 一句话说明 | 常用触发暗号 / 调用方式 |
 | :--- | :--- | :--- |
-| [**`red-editorial-pdf`**](./red-editorial-pdf/) | 暖羊皮纸 · 朱红赤橙大字刊物风 A4 PDF 排版与质检（支持**多页正式刊物 PDF** 与 **严格单页一页纸总结 + 200 DPI PNG**）。 | 1. `按规格输出`<br>2. 任意包含「一页纸」的短语或句子 |
+| [**落纸 · `luozhi`**](./luozhi/)<br>*(原 `red-editorial-pdf`)* | 暖羊皮纸大字刊物风 A4 PDF 排版与质检（支持**多页正式刊物 PDF** 与 **严格单页一页纸总结 + 200 DPI PNG**）。 | 1. `按规格输出`<br>2. 任意包含「一页纸」的短语或句子 |
 | [**`care-crm-skills / care-curate`**](./care-crm-skills/care-curate/) | **CARE 框架阶段一（海外 + 国内双适配器）**：种子发散找人/找机构、存量名单零破坏补全、自动去重、7 项硬质检导出与盲测交接。 | `$care-curate` 或直接说明海内外寻源/名单整理需求 |
 | [**`care-crm-skills / care-audit`**](./care-crm-skills/care-audit/) | **CARE 框架阶段二（引擎自适应海内外背调）**：支持单模型双轮隔离（适配 ChatGPT Desktop Codex）/ 双模型 / 多模型双盲仲裁，内置 3 核心维度 + 5 套可插拔风险包、国内采审分离证据卡与极简 A/B 复核。 | `$care-audit` 或直接说明海内外背景核查需求 |
 | [**`care-crm-skills / care-reach`**](./care-crm-skills/care-reach/) | **CARE 框架阶段三（高信任多渠道破冰）**：背调门控准入，内置 4 套经典场景蓝图 × 6 大海内外渠道（邮件/LinkedIn/X/IG/小红书/抖音/微信）与反 AI 套话/反群发相似度质检，严格仅出草稿。 | `$care-reach` 或直接说明破冰邮件/社媒私信起草需求 |
@@ -18,11 +18,11 @@
 
 ---
 
-## `red-editorial-pdf`（一页纸总结 & 刊物风 PDF）
+## 落纸 · `luozhi`（一页纸总结 & 刊物风 PDF，原 `red-editorial-pdf`）
 
 ### 它是干什么的？
 
-`red-editorial-pdf` 专门解决日常工作里「聊完一堆事、写完长文档，但发给同事或领导看太乱、不聚焦」的问题。它能把你的会议记录、复盘结论、方案评审或工作指引，一键排版成**暖羊皮纸底色 + 朱红赤橙配色 + 全篇 ≥ 12pt 大字**的印刷级 A4 PDF，并且：
+**落纸（`luozhi`）**（原名 `red-editorial-pdf`）专门解决日常工作里「聊完一堆事、写完长文档，但发给同事或领导看太乱、不聚焦」的问题。它能把你的会议记录、复盘结论、方案评审或工作指引，一键排版成**暖羊皮纸底色 + 朱红赤橙配色 + 全篇 ≥ 12pt 大字**的印刷级 A4 PDF，并且：
 
 - **一页纸模式**：严格压缩并精排到 **1 页 A4 PDF**，同时导出 **200 DPI 高清 PNG**，在微信群、飞书群里点开就能清晰直读。
 - **多页刊物模式**：自动生成「封面 + 无页码大字目录」合一首页、自动编号章节、2×2 等高共识卡、带列宽控制的 `P0`/`P1`/`P2` 优先级表、卡片式 FAQ 和真点比例矢量流程图（SVG）。
@@ -31,7 +31,7 @@
 #### 效果预览（一页纸总结 · `--mode onepager` · 200 DPI PNG）
 
 <p align="center">
-  <img src="./red-editorial-pdf/docs/images/preview_onepager.png" alt="一页纸总结效果预览" width="620" />
+  <img src="./luozhi/docs/images/preview_onepager.png" alt="落纸（luozhi）一页纸总结效果预览" width="620" />
 </p>
 
 ---
@@ -69,7 +69,7 @@
    ```
 6. **在 Codex / Claude Code 中显式点名调用**：
    ```text
-   使用 $red-editorial-pdf 把上面的季度复盘整理成一页纸总结。
+   使用 $luozhi 把上面的季度复盘整理成一页纸总结。
    ```
 
 ---
@@ -90,11 +90,11 @@
 2. **拉取免费商用开源字体（推荐，可选）**：
    本仓库不包含专有字体二进制文件。运行一次以下脚本即可下载 **SIL OFL 1.1** 开源免费商用字体 **霞鹜文楷（LXGW WenKai）** 与 **JetBrains Mono**：
    ```bash
-   python3 red-editorial-pdf/scripts/setup_fonts.py
+   python3 luozhi/scripts/setup_fonts.py
    ```
    如果不执行此步，脚本也会自动使用系统已安装的思源宋体 / 宋体正常渲染。
 
-3. **更多命令行参数与模板细节**：见 [`red-editorial-pdf/README.md`](./red-editorial-pdf/README.md) 与 [`red-editorial-pdf/SKILL.md`](./red-editorial-pdf/SKILL.md)。
+3. **更多命令行参数与模板细节**：见 [`luozhi/README.md`](./luozhi/README.md) 与 [`luozhi/SKILL.md`](./luozhi/SKILL.md)。
 
 ---
 
@@ -127,7 +127,7 @@
 npx skills add yizhengyuan/yzy-skills
 
 # 或按需安装指定 skill
-npx skills add yizhengyuan/yzy-skills --skill red-editorial-pdf
+npx skills add yizhengyuan/yzy-skills --skill luozhi
 npx skills add yizhengyuan/yzy-skills --skill care-curate
 npx skills add yizhengyuan/yzy-skills --skill care-audit
 npx skills add yizhengyuan/yzy-skills --skill care-reach
@@ -139,7 +139,7 @@ npx skills add yizhengyuan/yzy-skills --skill care-engage
 - **通用 Agent 目录（Antigravity / Claude Code / OpenCode 等，macOS & Linux）**：
   ```bash
   git clone https://github.com/yizhengyuan/yzy-skills.git /tmp/yzy-skills
-  cp -R /tmp/yzy-skills/red-editorial-pdf ~/.agents/skills/red-editorial-pdf
+  cp -R /tmp/yzy-skills/luozhi ~/.agents/skills/luozhi
   cp -R /tmp/yzy-skills/care-crm-skills/care-curate ~/.agents/skills/care-curate
   cp -R /tmp/yzy-skills/care-crm-skills/care-audit ~/.agents/skills/care-audit
   cp -R /tmp/yzy-skills/care-crm-skills/care-reach ~/.agents/skills/care-reach
@@ -170,4 +170,4 @@ git -C ~/.codex/skills/yzy-skills pull
 ## 开源许可证与致谢
 
 - 本项目代码、模板与 Skill 规范采用 [MIT License](./LICENSE)。
-- `red-editorial-pdf` 的暖羊皮纸刊物排版理念受到开源项目 [Kami](https://github.com/tw93/kami) 启发，推荐搭配 SIL OFL 1.1 开源字体 [LXGW WenKai（霞鹜文楷）](https://github.com/lxgw/LxgwWenKai) 与 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。
+- 落纸（`luozhi`，原 `red-editorial-pdf`）的暖羊皮纸刊物排版理念受到开源项目 [Kami](https://github.com/tw93/kami) 启发，推荐搭配 SIL OFL 1.1 开源字体 [LXGW WenKai（霞鹜文楷）](https://github.com/lxgw/LxgwWenKai) 与 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。

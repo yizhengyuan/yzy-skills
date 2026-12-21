@@ -1,4 +1,6 @@
-# `red-editorial-pdf` — 暖羊皮纸 · 朱红赤橙大字刊物风 PDF
+# 落纸 · `luozhi`（一页纸总结 & 刊物风 A4 PDF）
+
+> 官网介绍页：https://www.yizhengyuan.space/luozhi （本 Skill 原名 `red-editorial-pdf`，已正式更名为 **落纸 · `luozhi`**）
 
 一套专为 AI Agent 打造的 **「一页纸总结」与「多页正式刊物报告」A4 PDF 排版与自动质检 Skill**。
 
@@ -23,7 +25,7 @@
 | **1. `按规格输出`**<br>（最常用；亦可说 `刊物风 PDF` / `多页刊物输出`） | **多页刊物模式**<br>（`--mode report`） | **正式多页 A4 PDF**。<br>第 1 页为「封面 + 无页码大字目录」合一；第 2 页起自动按「一、二、三、」编号与目录逐字对齐，支持 2×2 等高卡、优先级表格、卡片式 FAQ、内联矢量流程图。 | 正式汇报材料、完整会议纪要、多章节行动方案、需要打印或归档的长文档。 |
 | **2. 包含「一页纸」的短语或句子**<br>（如 `一页纸` / `一页纸总结` / `整理成一页纸`） | **一页纸模式**<br>（`--mode onepager`） | **严格 1 页 A4 PDF + 200 DPI 高清 PNG 双件套**。<br>无封面、无页脚；直接呈现「标题 + 一句话核心结论 + 指标卡 + 2×2 要点卡 / 行动表 + 底部收尾节奏」。 | 刚聊完一个方案/会议，想浓缩成一张图发群里同步，或发给同事快速抓重点。 |
 
-> **小提示**：如果你的客户端支持显式点名 Skill（如 Codex / Claude Code），也可以在暗号前加上 `$red-editorial-pdf`，触发更稳。
+> **小提示**：如果你的客户端支持显式点名 Skill（如 Codex / Claude Code），也可以在暗号前加上 `$luozhi`，触发更稳。
 
 ### 常用对话示范（直接抄去用）
 
@@ -72,7 +74,7 @@
 
 ### 2. 拉取免费商用开源字体（强烈推荐，约 30 秒）
 
-本仓库不打包任何专有字体文件。在 `red-editorial-pdf/` 目录下运行一次下面命令，即可自动拉取 **SIL OFL 1.1** 开源免费商用字体 **霞鹜文楷（LXGW WenKai）** 和 **JetBrains Mono** 到本地 `assets/fonts/`：
+本仓库不打包任何专有字体文件。在 `luozhi/` 目录下运行一次下面命令，即可自动拉取 **SIL OFL 1.1** 开源免费商用字体 **霞鹜文楷（LXGW WenKai）** 和 **JetBrains Mono** 到本地 `assets/fonts/`：
 
 ```bash
 python3 scripts/setup_fonts.py
@@ -84,7 +86,7 @@ python3 scripts/setup_fonts.py
 
 ## 命令行手动测试
 
-在 `red-editorial-pdf/` 目录下，你可以直接用内置示例跑一遍验证环境（`uv run` 会自动按 PEP 723 装好全部 Python 依赖）：
+在 `luozhi/` 目录下，你可以直接用内置示例跑一遍验证环境（`uv run` 会自动按 PEP 723 装好全部 Python 依赖）：
 
 ```bash
 # 1. 试跑「一页纸总结」示例（输出单页 PDF + 200 DPI PNG）

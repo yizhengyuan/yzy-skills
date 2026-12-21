@@ -1,4 +1,0 @@
-interface:
-  display_name: "Red Editorial PDF（一页纸与刊物风 PDF）"
-  short_description: "暖羊皮纸·朱红赤橙大字刊物风 A4 PDF 排版，支持一页纸总结（单页 PDF + 200 DPI PNG）与多页正式报告"
-  default_prompt: "使用 $red-editorial-pdf 将上述内容整理为一页纸总结（严格单页 A4 PDF + 200 DPI 高清 PNG），全篇字号 ≥ 12pt，保持四边留白对称并看图质检确认。"

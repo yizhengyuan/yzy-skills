@@ -2,7 +2,7 @@
 
 > **C**urate · **A**udit · **R**each · **E**ngage — Open-source, domain-agnostic, file-based Agent workflow skills for structured sourcing, due diligence, outreach drafting, and follow-up discipline (Overseas Open-Web + Domestic Platforms).
 >
-> **CARE 专属官网（模型介绍 + 多环境安装 + 在线 YAML/Prompt 定制工作台 + 实战指导手册）**：https://yizhengyuan.github.io/yzy-skills/care/
+> **CARE 专属官网（模型介绍 + 多环境安装 + 在线 YAML/Prompt 定制工作台 + 实战指导手册）**：https://www.yizhengyuan.space/care （GitHub Pages 镜像：https://yizhengyuan.github.io/yzy-skills/care/）
 
 **CARE** 将商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 套件。版本号、脚本数与发布状态统一维护在 [`VERSION.json`](./VERSION.json)。
 
