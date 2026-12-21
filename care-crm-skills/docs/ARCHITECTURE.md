@@ -1,6 +1,6 @@
 # CARE Architecture & Design Notes
 
-本文档说明 **CARE Skills**（v1.1 Overseas Open-Web + Domestic Platforms Edition）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新数据源适配器。
+本文档说明 **CARE Skills**（v1.2 Curate + Audit + Reach · Overseas & Domestic Edition）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新渠道适配器。
 
 ---
 
@@ -63,7 +63,16 @@
 
 ---
 
-## 5. 脚本设计约定（跨宿主兼容性）
+## 5. Stage 3（`care-reach`）设计边界：背调门控与反群发代码化
+
+为了确保 CARE 的后半段真正做到 *"Use Agents to scale care, not spam"*，`care-reach` 通过两道工程闸门锁死边界：
+
+1. **背调门控准入（`prepare_reach_brief.py`）**：默认只放行 `care-audit` 判定为 `Pass` 或经人工显式批准的 `Needs Review` 对象，代码级拦截全部 `High Risk` 记录；同时自动按对象公开入口分流至 6 大海内外渠道，并为社媒私信标记 3-2-1 预热计划。
+2. **反 AI 味与反群发质检（`lint_outreach_drafts.py`）**：严格只输出人工审阅草稿包（绝不自动发送），自动扫描渠道字数上限、中英文 AI 油腻套话、首触日历链接/国内社媒站外引流风险、残余占位符，并用跨稿相似度比对（默认阈值 `0.72`）拦截伪装成个性化的群发模板。
+
+---
+
+## 6. 脚本设计约定（跨宿主兼容性）
 
 所有脚本遵循以下工程约定，确保在 macOS / Linux / Windows 及沙箱化 Codex 环境中稳定执行：
 

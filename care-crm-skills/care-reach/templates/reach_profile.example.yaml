@@ -1,0 +1,37 @@
+# CARE Reach — Outreach Profile Example (100% Synthetic Placeholder)
+# Copy this file to workspace/reach_profile.yaml and customize for your own project.
+
+project_name: "European Urban Timber & Climate Architecture Forum (Example)"
+default_scenario: "high_trust_invitation"  # peer_insight | high_trust_invitation | partnership_bd | warm_intro_forwardable
+default_language: "en"                     # en | zh | bilingual
+
+sender:
+  name: "Jordan Taylor (Synthetic Example)"
+  role: "Program Lead, Civic Timber Initiative"
+  one_line_credibility: "Curating an open-access practitioner forum connecting Nordic timber researchers and municipal architects."
+  public_profile_url: "https://example.org/civic-timber"
+
+core_value_proposition:
+  shared_problem: "Bridging lifecycle carbon data from university timber labs directly into municipal building codes."
+  micro_value_offer: "Happy to share our 1-page summary of 12 European municipal timber policy comparisons with no strings attached."
+  ask_goal: "Gauge interest in joining a 45-minute practitioner roundtable (or receiving the 1-page overview first)."
+
+tone_and_constraints:
+  posture: "Peer-to-peer, understated, specific, zero sales hype"
+  include_easy_out: true
+  allow_first_touch_calendar_link: false
+  allow_first_touch_attachments: false
+  forbidden_phrases:
+    - "I hope this email finds you well"
+    - "pick your brain"
+    - "synergy"
+    - "game-changer"
+    - "thoughts?"
+    - "赋能"
+    - "深度共创"
+    - "打扰了冒昧联系"
+
+channel_preferences:
+  primary: "email_direct"                  # email_direct | email_formal | linkedin | x_dm | instagram_dm | xiaohongshu_dm | douyin_dm | wechat
+  require_social_warmup_plan: true
+  max_follow_ups_note: "Handled in Stage 4 (Engage); initial Reach covers first-touch + optional pre-DM warm-up only."

@@ -4,13 +4,13 @@
 
 **CARE** 将商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 体系。
 
-本目录 **v1.1（海外公开网 + 国内平台双适配器通用版）** 已完整开源前两个核心模块：
+本目录 **v1.2（三阶段全链路通用版：海外公开网 + 国内平台双适配）** 已完整开源前三个核心模块：
 
-| 阶段 | Skill 目录 | 核心能力 | 适用引擎 |
+| 阶段 | Skill 目录 | 核心能力 | 适用引擎 / 边界 |
 | :--- | :--- | :--- | :--- |
 | **C — Curate** | [`care-curate`](./care-curate/SKILL.md) | 种子发散寻源、存量名单补全、自动去重、一手来源校验、去偏置交接（支持海外公开网 + 国内社媒/工商双适配器） | 任意具备联网检索与 Python 执行能力的 Agent |
 | **A — Audit** | [`care-audit`](./care-audit/SKILL.md) | **引擎自适应**背景调查与风险核查（单模型双轮隔离 / 双模型交叉 / 多模型盲跑双盲仲裁）、5 套可插拔风险包、国内「采审分离」证据卡导入与极简二选一复核 | **1 个模型即可开跑**（如仅使用 ChatGPT Desktop Codex），多模型时自动升档 |
-| **R — Reach** | *(Roadmap)* | 结构化跨文化高规格触达与邀请信撰写 | 计划后续版本开源 |
+| **R — Reach** | [`care-reach`](./care-reach/SKILL.md) | 高信任多渠道破冰起草（4 套可插拔场景蓝图 × 6 大海内外渠道：极简/正式邮件、LinkedIn、X/IG、小红书/抖音、微信）+ 背调门控准入 + 反 AI 套话与反群发雷同度质检 | **严格仅出草稿，绝不自动发送**；经人工审核后自行发出 |
 | **E — Engage** | *(Roadmap)* | 回复分类、关系沉淀与结构化后续跟进 | 计划后续版本开源 |
 
 ---
@@ -44,9 +44,10 @@
 ### 方式一：通过 Skills CLI 一键安装（推荐）
 
 ```bash
-# 按需单独安装 care-curate 与 care-audit
+# 按需安装 care-curate / care-audit / care-reach
 npx skills add yizhengyuan/yzy-skills --skill care-curate
 npx skills add yizhengyuan/yzy-skills --skill care-audit
+npx skills add yizhengyuan/yzy-skills --skill care-reach
 ```
 
 ### 方式二：ChatGPT Desktop（Codex 模式） / Codex CLI 手动安装
@@ -56,6 +57,7 @@ git clone https://github.com/yizhengyuan/yzy-skills.git /tmp/yzy-skills
 mkdir -p ~/.codex/skills
 cp -R /tmp/yzy-skills/care-crm-skills/care-curate ~/.codex/skills/
 cp -R /tmp/yzy-skills/care-crm-skills/care-audit ~/.codex/skills/
+cp -R /tmp/yzy-skills/care-crm-skills/care-reach ~/.codex/skills/
 ```
 
 Windows PowerShell：
@@ -65,6 +67,7 @@ git clone https://github.com/yizhengyuan/yzy-skills.git "$env:TEMP\yzy-skills"
 New-Item -ItemType Directory -Force -Path "$HOME\.codex\skills" | Out-Null
 Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-curate" "$HOME\.codex\skills\"
 Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-audit" "$HOME\.codex\skills\"
+Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-reach" "$HOME\.codex\skills\"
 ```
 
 或仅在当前项目工作区启用（项目级 Skill）：
@@ -73,11 +76,13 @@ Copy-Item -Recurse -Force "$env:TEMP\yzy-skills\care-crm-skills\care-audit" "$HO
 mkdir -p .agents/skills
 cp -R /tmp/yzy-skills/care-crm-skills/care-curate .agents/skills/
 cp -R /tmp/yzy-skills/care-crm-skills/care-audit .agents/skills/
+cp -R /tmp/yzy-skills/care-crm-skills/care-reach .agents/skills/
 ```
 
 重启或新建一个 Codex 会话后，直接用自然语言调用即可，例如：
 - 「用 `$care-curate` 帮我围绕这 5 个种子机构，按海外气候科技与建筑领域拓展 30 个候选对象并去重导出表格。」
-- 「用 `$care-audit` 对这份候选名单做海外背景核查，当前只用单模型模式，挂载商业品牌安全与跨境合规两个风险包。」
+- 「用 `$care-audit` 对这份候选名单做背景核查，当前只用单模型模式，挂载商业品牌安全与国内商事合规两个风险包。」
+- 「用 `$care-reach` 基于背调通过的名单，按 `partnership_bd` 场景分别为邮件和小红书对象起草破冰草稿并跑反群发质检。」
 
 ### 方式三：仅有网页端对话（无本地终端）时的轻量用法
 
@@ -123,37 +128,52 @@ care-crm-skills/
 │       ├── dedup_list.py                   # 多维归一化去重（精确/域名/邮箱/模糊）
 │       ├── export_sourcing_table.py        # 7 项质检 + CSV/XLSX 导出
 │       └── handoff_to_audit.py             # 去偏置清洗，输出盲测输入 JSON
-└── care-audit/                             # Stage 2: 引擎自适应背景核查与风险研判（海外/国内双适配）
+├── care-audit/                             # Stage 2: 引擎自适应背景核查与风险研判（海外/国内双适配）
+│   ├── SKILL.md
+│   ├── references/
+│   │   ├── adaptive_engines.md             # Tier 1 / Tier 2 / Tier 3 引擎运行协议与提示词
+│   │   ├── risk_packs.md                   # 3 项必选核心维度 + 5 套可插拔场景风险包
+│   │   ├── verdict_standards.md            # 三级判定、一手依据硬门槛与防误杀校准原则
+│   │   ├── rapid_review.md                 # 需复核清单的 A/B 分组与极简二选一拍板协议
+│   │   └── adapters/
+│   │       ├── README.md                   # 双适配器选型与采审分离接入说明
+│   │       ├── overseas_open_web.md        # Phase 1: 海外权威注册库、制裁名单与新闻核查
+│   │       └── domestic_platforms.md       # Phase 2: 国内信用/司法库、授权精扫与采审分离证据卡
+│   ├── templates/
+│   │   ├── audit_config.example.yaml       # 通用背调口径配置示例（虚构示例）
+│   │   └── domestic_evidence_card.example.json # 国内采审分离标准证据卡示例（虚构示例）
+│   └── scripts/
+│       ├── normalize_audit_input.py        # 输入归一化、去偏置、机构抽取与盲测分片
+│       ├── ingest_evidence_cards.py        # 国内封闭平台证据卡校验、去偏置与挂载打包
+│       ├── triage_and_anonymize.py         # 自动分流、去模型标识、乱序封存密钥
+│       ├── merge_audit_verdicts.py         # 机构联动、一手依据硬门槛校验（URL/证据卡）与合流
+│       └── export_audit_deliverables.py    # 导出全量/待复核 CSV、可选 XLSX 与 Markdown 报告
+└── care-reach/                             # Stage 3: 高信任多渠道破冰与定制触达（严格仅出草稿）
     ├── SKILL.md
     ├── references/
-    │   ├── adaptive_engines.md             # Tier 1 / Tier 2 / Tier 3 引擎运行协议与提示词
-    │   ├── risk_packs.md                   # 3 项必选核心维度 + 5 套可插拔场景风险包
-    │   ├── verdict_standards.md            # 三级判定、一手依据硬门槛与防误杀校准原则
-    │   ├── rapid_review.md                 # 需复核清单的 A/B 分组与极简二选一拍板协议
-    │   └── adapters/
-    │       ├── README.md                   # 双适配器选型与采审分离接入说明
-    │       ├── overseas_open_web.md        # Phase 1: 海外权威注册库、制裁名单与新闻核查
-    │       └── domestic_platforms.md       # Phase 2: 国内信用/司法库、授权精扫与采审分离证据卡
+    │   ├── outreach_principles.md          # 经典破冰六大底层法则与百万级实证共识
+    │   ├── scenario_playbooks.md           # 4 套可插拔场景蓝图（请教/邀约/合作/转介）
+    │   └── channels/
+    │       ├── README.md                   # 6 大渠道分流矩阵与预热规则
+    │       ├── email_direct_and_formal.md  # 极简冷邮件 & 正式机构邀约信规范
+    │       ├── social_overseas.md          # LinkedIn / X / Instagram（3-2-1 预热 + 短私信）
+    │       └── social_domestic.md          # 小红书 / 抖音 / B 站 / 微信破冰与风控红线
     ├── templates/
-    │   ├── audit_config.example.yaml       # 通用背调口径配置示例（虚构示例）
-    │   └── domestic_evidence_card.example.json # 国内采审分离标准证据卡示例（虚构示例）
+    │   └── reach_profile.example.yaml      # 通用触达定制画像模板（虚构示例）
     └── scripts/
-        ├── normalize_audit_input.py        # 输入归一化、去偏置、机构抽取与盲测分片
-        ├── ingest_evidence_cards.py        # 国内封闭平台证据卡校验、去偏置与挂载打包
-        ├── triage_and_anonymize.py         # 自动分流、去模型标识、乱序封存密钥
-        ├── merge_audit_verdicts.py         # 机构联动、一手依据硬门槛校验（URL/证据卡）与合流
-        └── export_audit_deliverables.py    # 导出全量/待复核 CSV、可选 XLSX 与 Markdown 报告
+        ├── prepare_reach_brief.py          # 背调门控准入（拦截高风险）+ 渠道分流与锚点槽位
+        └── lint_outreach_drafts.py         # 反 AI 套话、长度卡尺、风控与批量雷同度反群发质检
 ```
 
 ---
 
-## 典型端到端流水线（Curate → Audit）
+## 典型端到端流水线（Curate → Audit → Reach）
 
 ```text
 1. 配置项目画像 (project_profile.yaml) + 种子对象
         │
         ▼  [care-curate]
-2. 机构/个人双轨寻源 → 一手官网核验 → dedup_list.py 去重 → export_sourcing_table.py 质检导出
+2. 机构/个人双轨寻源 → 一手核验 → dedup_list.py 去重 → export_sourcing_table.py 质检导出
         │
         ▼  handoff_to_audit.py（自动剥离推荐理由、优先级、内部备注等偏置字段）
 3. 盲测输入 JSON (blind_handoff.json)
@@ -169,6 +189,12 @@ care-crm-skills/
         │
         ▼
 7. export_audit_deliverables.py → CSV / XLSX + Markdown 决策报告 + A/B 极简复核卡
+        │
+        ▼  [care-reach · 严格仅出草稿，绝不自动群发]
+8. prepare_reach_brief.py（强制拦截 High Risk，对齐公开联系入口并分配渠道）
+        │
+        ▼  逐人补齐 1–2 个真实锚点 + 社媒 3-2-1 预热计划 + 按场景与渠道起草
+9. lint_outreach_drafts.py（字数/套话/占位符/风控/跨稿雷同度反群发质检）→ 人工审核包
 ```
 
 ---
@@ -177,7 +203,7 @@ care-crm-skills/
 
 - [x] **v1.0**: `care-curate` + `care-audit`（Overseas Open-Web Edition，支持 Tier 1/2/3 自适应引擎与 4 套可插拔风险包）
 - [x] **v1.1**: 新增国内平台双适配器（`domestic_platforms`）、第 5 套「国内商事信用与内容合规」风险包、采审分离证据卡导入脚本（`ingest_evidence_cards.py`）与双重一手依据硬门槛
-- [ ] **v1.2**: 开源 Stage 3 `care-reach`（高规格跨文化触达与个性化沟通框架）
+- [x] **v1.2**: 开源 Stage 3 `care-reach`（高信任多渠道破冰起草：4 套可插拔场景 × 6 大海内外渠道 + 背调门控 + 反 AI 套话与反群发相似度质检，严格仅出草稿）
 - [ ] **v1.3**: 开源 Stage 4 `care-engage`（多轮往来跟进与关系节奏管理）
 
 ---
