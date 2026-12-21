@@ -26,12 +26,12 @@
     }
     showToast("已复制到剪贴板");
     if (triggerBtn) {
-      const prev = triggerBtn.textContent;
+      const prevHtml = triggerBtn.innerHTML;
       triggerBtn.classList.add("copied");
       if (doneLabel) triggerBtn.textContent = doneLabel;
       setTimeout(() => {
         triggerBtn.classList.remove("copied");
-        if (doneLabel) triggerBtn.textContent = prev;
+        if (doneLabel) triggerBtn.innerHTML = prevHtml;
       }, 1500);
     }
   }
@@ -64,7 +64,7 @@
       btn.classList.add("active");
       const item = heroTabsData[heroKey];
       heroCmdEl.textContent = item.text;
-      heroCmdEl.classList.toggle("prompt-style", item.prompt);
+      heroCmdEl.classList.toggle("is-prompt", item.prompt);
     });
   });
 
@@ -73,7 +73,7 @@
   });
 
   /* =========================================================
-     2. Interactive 4-Stage Explorer
+     2. Interactive 4-Stage Architecture Explorer
      ========================================================= */
   document.querySelectorAll("[data-stage-tab]").forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -93,13 +93,14 @@
   });
 
   /* =========================================================
-     3. Multi-Host Dynamic Installer
+     3. Multi-Environment Agent Skill Installer
      ========================================================= */
-  const skillCheckboxes = Array.from(document.querySelectorAll(".skill-toggle input"));
+  const skillCheckboxes = Array.from(document.querySelectorAll(".skill-chip input"));
   const hostTabs = Array.from(document.querySelectorAll("[data-host]"));
   const installerNote = document.getElementById("installer-note");
   const installerSub = document.getElementById("installer-sub");
   const installerCode = document.getElementById("installer-code");
+  const installerTermTitle = document.getElementById("installer-term-title");
   const installerCopy = document.getElementById("installer-copy");
 
   let activeHost = "ai";
@@ -121,19 +122,22 @@
 
     installerSub.style.display = "none";
     installerSub.innerHTML = "";
-    installerCode.classList.remove("prompt-style");
+    installerCode.classList.remove("is-prompt");
 
     if (activeHost === "ai") {
-      installerNote.textContent = "适合不想敲命令的用户：把下面这句话直接发给 Claude Code、ChatGPT Desktop（Codex 模式）、Antigravity 或 Cursor，让 Agent 自己拉取仓库并完成安装。";
-      installerCode.classList.add("prompt-style");
+      installerTermTitle.textContent = "PROMPT // AUTO-INSTALL";
+      installerNote.textContent = "把下面这段话直接发给 Claude Code、ChatGPT Desktop（Codex）、Antigravity 或 Cursor，让 Agent 自动完成克隆与目录安装。";
+      installerCode.classList.add("is-prompt");
       installerCode.textContent = `请帮我从 GitHub 仓库 https://github.com/yizhengyuan/yzy-skills 的 care-crm-skills/ 目录下，安装以下开源 Agent Skills：${skills.map((s) => skillNamesCn[s]).join("、")}。安装完成后请检查目录结构并告诉我如何启动。`;
     } else if (activeHost === "cli") {
-      installerNote.textContent = "推荐方式：通过通用 Skills CLI 一键安装所选阶段，自动适配多种本地 Agent 目录。";
+      installerTermTitle.textContent = "BASH // SKILLS CLI";
+      installerNote.textContent = "推荐方式：通过通用 Skills CLI 一行命令按需安装，自动适配多种本地 Agent 目录。";
       installerCode.textContent = skills
         .map((s) => `npx skills add yizhengyuan/yzy-skills --skill ${s}`)
         .join("\n");
     } else if (activeHost === "codex") {
-      installerNote.textContent = "适用于 ChatGPT Desktop（Codex 模式）或 Codex CLI：克隆后复制到 ~/.codex/skills/，重启或新建会话即可用 $care-curate / $care-audit / $care-reach 调用。";
+      installerTermTitle.textContent = activeSubOs === "mac" ? "BASH // CHATGPT DESKTOP CODEX" : "POWERSHELL // CODEX WINDOWS";
+      installerNote.textContent = "复制到 ~/.codex/skills/ 后重启或新建会话，即可用 $care-curate / $care-audit / $care-reach 调用。";
       installerSub.style.display = "inline-flex";
       installerSub.innerHTML = `
         <button class="sub-btn ${activeSubOs === "mac" ? "active" : ""}" type="button" data-sub-os="mac">macOS / Linux</button>
@@ -158,11 +162,12 @@
         installerCode.textContent = `git clone https://github.com/yizhengyuan/yzy-skills.git "$env:TEMP\\yzy-skills"\nNew-Item -ItemType Directory -Force -Path "$HOME\\.codex\\skills" | Out-Null\n${copies}`;
       }
     } else if (activeHost === "manual") {
-      installerNote.textContent = "适用于 Claude Code / Antigravity / Cursor / OpenCode，可选择装到全局目录或仅在当前项目目录启用。";
+      installerTermTitle.textContent = activeManualScope === "global" ? "BASH // GLOBAL SKILLS" : "BASH // PROJECT WORKSPACE";
+      installerNote.textContent = "适用于 Claude Code / Antigravity / Cursor / OpenCode，支持全局安装或仅在当前项目启用。";
       installerSub.style.display = "inline-flex";
       installerSub.innerHTML = `
-        <button class="sub-btn ${activeManualScope === "global" ? "active" : ""}" type="button" data-sub-scope="global">全局目录 (~/.agents/skills)</button>
-        <button class="sub-btn ${activeManualScope === "project" ? "active" : ""}" type="button" data-sub-scope="project">仅当前项目 (.agents/skills)</button>
+        <button class="sub-btn ${activeManualScope === "global" ? "active" : ""}" type="button" data-sub-scope="global">全局 (~/.agents/skills)</button>
+        <button class="sub-btn ${activeManualScope === "project" ? "active" : ""}" type="button" data-sub-scope="project">仅本项目 (.agents/skills)</button>
       `;
       installerSub.querySelectorAll("[data-sub-scope]").forEach((b) => {
         b.addEventListener("click", () => {
@@ -176,40 +181,34 @@
         .join("\n");
       installerCode.textContent = `git clone https://github.com/yizhengyuan/yzy-skills.git /tmp/yzy-skills\nmkdir -p ${dest}\n${copies}`;
     } else if (activeHost === "web") {
-      installerNote.textContent = "没有本地终端、只有网页版 ChatGPT / Claude / Gemini 也能用：把下面这段「CARE 轻量协议胶囊」发给对话框作为本轮规则，即可按同套纪律运行。";
-      installerCode.classList.add("prompt-style");
+      installerTermTitle.textContent = "PROMPT // WEB-ONLY PROTOCOL CAPSULE";
+      installerNote.textContent = "没有本地终端、只有网页版 ChatGPT / Claude / Gemini 时，把下面协议胶囊粘贴进首轮对话即可按 CARE 纪律运行。";
+      installerCode.classList.add("is-prompt");
       const parts = [
         "【CARE 轻量工作协议（网页端无终端模式）】",
-        "请严格按照 CARE（Curate → Audit → Reach）三阶段纪律协助我，坚持「Use Agents to scale care, not spam」：",
+        "请严格按照 CARE（Curate → Audit → Reach）纪律协助我，坚持「Use Agents to scale care, not spam」：",
       ];
       if (skills.includes("care-curate")) {
-        parts.push(
-          "1. Curate（寻源红线）：先机构后个人；每条记录必须附带可访问的一手官网/主页 URL；绝对禁止按姓名域名猜测拼接未公开邮箱（无公开邮箱则只填官方联系页）；如我提供存量名单，100% 保留原顺序不删行。"
-        );
+        parts.push("1. Curate（寻源红线）：先机构后个人；每条记录附真实可打开的一手官网/主页 URL；绝对禁止猜测拼接未公开邮箱；如我提供存量名单，100% 保留原顺序不删行。");
       }
       if (skills.includes("care-audit")) {
-        parts.push(
-          "2. Audit（单模型双轮隔离防偏误）：忽略所有推荐理由与优先级；强制分两轮输出——Pass 1 仅客观列出一手公开事实与原始 URL（禁止在 Pass 1 下 High Risk 结论）；Pass 2 切换怀疑论视角逐条核验链接真伪、排重名（至少 2 个独立身份锚点）、遵守低曝光公平原则，无一手依据严禁判 High Risk，最后输出 A（默许放行）/ B（二选一拍板）极简复核卡。"
-        );
+        parts.push("2. Audit（单模型双轮隔离防偏误）：忽略所有推荐理由与优先级；Pass 1 仅客观列出一手公开事实与原始 URL（禁止下 High Risk 结论）；Pass 2 切换怀疑论视角核验链接真伪、排重名（≥ 2 独立锚点）、遵守低曝光公平原则，无一手依据严禁判 High Risk，最终输出 A（默许放行）/ B（二选一拍板）极简复核卡。");
       }
       if (skills.includes("care-reach")) {
-        parts.push(
-          "3. Reach（高信任破冰草稿）：仅对背调 Pass 对象起草；绝不自动发送；每条草稿紧扣对方 1–2 个真实作品锚点 + 1 个低摩擦兴趣型问题 + 半句体面退路；首触不塞日历链接与附件，彻底禁用 AI 油腻套话与群发感模板；社媒渠道先给 3-2-1 预热清单。"
-        );
+        parts.push("3. Reach（高信任破冰草稿）：仅对背调 Pass 对象起草；严格仅出草稿绝不自动发送；每条草稿紧扣对方 1–2 个真实锚点 + 1 个低摩擦兴趣型问题 + 半句体面退路；首触不塞日历链接与附件，禁用 AI 套话；社媒渠道先给 3-2-1 预热清单。");
       }
-      parts.push("确认收到后，请先问我本次项目的目标画像与标杆种子，我们从第一阶段开始。");
+      parts.push("确认收到后，请先向我核对本次项目的目标画像与标杆种子。");
       installerCode.textContent = parts.join("\n\n");
     }
   }
 
   skillCheckboxes.forEach((cb) => {
     cb.addEventListener("change", () => {
-      // Keep at least one checked
       if (!skillCheckboxes.some((c) => c.checked)) {
         cb.checked = true;
         showToast("至少保留 1 个 Skill");
       }
-      cb.closest(".skill-toggle").classList.toggle("checked", cb.checked);
+      cb.closest(".skill-chip").classList.toggle("checked", cb.checked);
       renderInstaller();
     });
   });
@@ -230,7 +229,7 @@
   renderInstaller();
 
   /* =========================================================
-     4. Interactive Customization Workbench
+     4. Interactive CARE Customization Workbench
      ========================================================= */
   const PRESETS = {
     overseas_forum: {
@@ -265,8 +264,8 @@
       reachLang: "en",
       senderName: "Jordan Taylor · Program Lead, Civic Timber Initiative",
       credibility: "正在策展一场连接北欧木构研究员与市政建筑师的非商业实践圆桌（约 30 人闭门交流）。",
-      microValue: "可无条件先分享我们整理的《12 座欧洲城市木构建筑规范对比一页纸摘要》。",
-      ask: "确认对方是否对这个议题感兴趣，或值得先发一页简明议程供参考（若日程满也欢迎推荐团队同事）。",
+      microValue: "可无条件先分享《12 座欧洲城市木构建筑规范对比一页纸摘要》。",
+      ask: "确认对方是否对议题感兴趣，或值得先发一页简明议程参考（若日程满也欢迎推荐同事）。",
       forbidden: "I hope this email finds you well, pick your brain, synergy, game-changer, thoughts?, 赋能, 深度共创",
     },
     domestic_brand: {
@@ -300,9 +299,9 @@
       channel: "xiaohongshu_dm",
       reachLang: "zh",
       senderName: "陈明 · 环保材料专题项目负责人",
-      credibility: "正在制作一期聚焦国内独立环保材料工作室的开源工艺专题，已收录 12 家一线材料实验室案例。",
+      credibility: "正在制作一期聚焦国内独立环保材料工作室的开源工艺专题，已收录 12 家一线实验室案例。",
       microValue: "可先分享同赛道 10 个高质感材料工作室的工艺对照笔记，互相交流灵感。",
-      ask: "想问下近期是否方便看一份 1 页简短专题说明（先在评论区真互动 1–2 天再私信，首条不发微信号和外链）。",
+      ask: "问下近期是否方便看 1 页简短专题说明（先评论区真互动 1–2 天再私信，首条不发微信号与外链）。",
       forbidden: "赋能, 抓手, 矩阵, 深度共创, 打扰了冒昧联系, 诚邀合作, 全网爆款",
     },
     cross_border_bd: {
@@ -313,7 +312,7 @@
       languages: "English, 简体中文",
       entityTypes: "both",
       tracks: [
-        "垂直开发者社区与开源生态组织 | 15 | 活跃的 AI / DevTools 开源社区维护者与技术沙龙主办方",
+        "垂直开发者社区与开源生态组织 | 15 | 活跃的 AI / DevTools 开源社区维护者与沙龙主办方",
         "技术播客、Newsletter 与评测作者 | 15 | 长期做工程实践拆解的独立技术作者与专栏主理人",
         "互补型 SaaS 与系统集成伙伴 | 10 | 服务同一客群但非直接竞争的云服务/工具团队",
       ].join("\n"),
@@ -368,7 +367,7 @@
       channel: "email_direct",
       reachLang: "en",
       senderName: "Lin Wei · Independent Researcher",
-      credibility: "正在撰写一份开源人机协作流程的实证案例比较，已完成 15 个公开团队案例梳理。",
+      credibility: "正在撰写开源人机协作流程的实证案例比较，已完成 15 个公开团队案例梳理。",
       microValue: "访谈整理完成后第一时间回赠完整脱敏研究综述，并按对方意愿匿名或致谢。",
       ask: "围绕对方论文中的一个具体实操细节，抛出 1 个手机上 2 句话即可回答的真问题。",
       forbidden: "I hope this email finds you well, pick your brain, humble student, thoughts?, 久仰大名",
@@ -397,17 +396,22 @@
     },
   };
 
+  let currentAdapter = "overseas_open_web";
+  let currentTier = "tier1_single_model";
+  let activeOutTab = "prompt";
+
+  const adapterBtns = Array.from(document.querySelectorAll("#seg-adapter [data-adapter]"));
+  const tierBtns = Array.from(document.querySelectorAll("#seg-tier [data-tier]"));
+
   const els = {
     projectName: document.getElementById("f-project-name"),
     goal: document.getElementById("f-goal"),
-    adapter: document.getElementById("f-adapter"),
     regions: document.getElementById("f-regions"),
     languages: document.getElementById("f-languages"),
     entityTypes: document.getElementById("f-entity-types"),
     tracks: document.getElementById("f-tracks"),
     exclusions: document.getElementById("f-exclusions"),
     seeds: document.getElementById("f-seeds"),
-    tier: document.getElementById("f-tier"),
     riskPacks: Array.from(document.querySelectorAll("#f-risk-packs input[type='checkbox']")),
     redLines: document.getElementById("f-red-lines"),
     scenario: document.getElementById("f-scenario"),
@@ -423,39 +427,52 @@
   const outputDesc = document.getElementById("output-desc");
   const outputCode = document.getElementById("output-code");
   const outTabs = Array.from(document.querySelectorAll("[data-out-tab]"));
-  let activeOutTab = "prompt";
+
+  function setAdapter(val) {
+    currentAdapter = val;
+    adapterBtns.forEach((b) => b.classList.toggle("active", b.dataset.adapter === val));
+  }
+  function setTier(val) {
+    currentTier = val;
+    tierBtns.forEach((b) => b.classList.toggle("active", b.dataset.tier === val));
+  }
+
+  adapterBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      setAdapter(b.dataset.adapter);
+      renderWorkbenchOutput();
+    });
+  });
+  tierBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      setTier(b.dataset.tier);
+      renderWorkbenchOutput();
+    });
+  });
 
   function yamlQuote(str) {
     const s = String(str || "").trim().replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     return `"${s}"`;
   }
-
   function splitCSV(str) {
-    return String(str || "")
-      .split(/[,，\n]/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    return String(str || "").split(/[,，\n]/).map((s) => s.trim()).filter(Boolean);
   }
-
   function splitLines(str) {
-    return String(str || "")
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    return String(str || "").split("\n").map((s) => s.trim()).filter(Boolean);
   }
 
   function readState() {
     return {
       projectName: els.projectName.value.trim() || "我的 CARE 定制项目",
       goal: els.goal.value.trim() || "围绕目标赛道完成高质量寻源、独立背调与高信任破冰起草。",
-      adapter: els.adapter.value,
+      adapter: currentAdapter,
       regions: splitCSV(els.regions.value),
       languages: splitCSV(els.languages.value),
       entityTypes: els.entityTypes.value,
       tracks: splitLines(els.tracks.value),
       exclusions: splitLines(els.exclusions.value),
       seeds: splitLines(els.seeds.value),
-      tier: els.tier.value,
+      tier: currentTier,
       packs: els.riskPacks.filter((c) => c.checked).map((c) => c.value),
       redLines: splitLines(els.redLines.value),
       scenario: els.scenario.value,
@@ -470,15 +487,10 @@
   }
 
   function buildProjectProfileYaml(st) {
-    const entityList =
-      st.entityTypes === "both" ? ["org", "person"] : [st.entityTypes];
+    const entityList = st.entityTypes === "both" ? ["org", "person"] : [st.entityTypes];
     const regions = st.regions.length ? st.regions : ["Global / 待补充"];
     const langs = st.languages.length ? st.languages : ["简体中文", "English"];
-
-    const tracksBlock = (st.tracks.length
-      ? st.tracks
-      : ["赛道 1 — 核心目标机构 | 15 | 请补充细分领域聚焦描述"]
-    )
+    const tracksBlock = (st.tracks.length ? st.tracks : ["赛道 1 — 核心目标机构 | 15 | 请补充细分领域聚焦描述"])
       .map((line, i) => {
         const parts = line.split("|").map((p) => p.trim());
         const name = parts[0] || `赛道 ${i + 1}`;
@@ -487,31 +499,18 @@
         return `    - name: ${yamlQuote(name)}\n      quota: ${quota}\n      focus: ${yamlQuote(focus)}`;
       })
       .join("\n");
-
-    const exclBlock = (st.exclusions.length
-      ? st.exclusions
-      : ["已建档或已接触名单（workspace/existing_master.csv）"]
-    )
+    const exclBlock = (st.exclusions.length ? st.exclusions : ["已建档或已接触名单（workspace/existing_master.csv）"])
       .map((e) => `  - ${yamlQuote(e)}`)
       .join("\n");
-
-    const seedsBlock = (st.seeds.length
-      ? st.seeds
-      : ["标杆机构示例 | https://example.org | 请替换为你心中最像理想目标的真实案例"]
-    )
+    const seedsBlock = (st.seeds.length ? st.seeds : ["标杆机构示例 | https://example.org | 请替换为理想目标标杆"])
       .map((line) => {
         const parts = line.split("|").map((p) => p.trim());
-        const name = parts[0] || "标杆种子";
-        const url = parts[1] || "https://example.org";
-        const fit = parts[2] || "高契合标杆参考";
-        return `  - name: ${yamlQuote(name)}\n    entity_type: "org"\n    url: ${yamlQuote(url)}\n    why_good_fit: ${yamlQuote(fit)}`;
+        return `  - name: ${yamlQuote(parts[0] || "标杆种子")}\n    entity_type: "org"\n    url: ${yamlQuote(parts[1] || "https://example.org")}\n    why_good_fit: ${yamlQuote(parts[2] || "高契合标杆参考")}`;
       })
       .join("\n");
-
-    const channels =
-      st.adapter === "domestic_platforms"
-        ? ["official_business_email", "platform_creator_portal", "contact_form", "public_wechat_biz"]
-        : ["direct_public_email", "official_press_email", "contact_form", "public_social"];
+    const channels = st.adapter === "domestic_platforms"
+      ? ["official_business_email", "platform_creator_portal", "contact_form", "public_wechat_biz"]
+      : ["direct_public_email", "official_press_email", "contact_form", "public_social"];
 
     return [
       "# CARE Curate — Project Profile (Generated by CARE Workbench)",
@@ -551,10 +550,7 @@
     const packsBlock = st.packs.length
       ? st.packs.map((p) => `  - ${yamlQuote(p)}`).join("\n")
       : "  # 仅运行 3 项必选核心维度";
-    const redLinesBlock = (st.redLines.length
-      ? st.redLines
-      : ["活跃监管制裁或经官方坐实的重大违法失信记录"]
-    )
+    const redLinesBlock = (st.redLines.length ? st.redLines : ["活跃监管制裁或经官方坐实的重大违法失信记录"])
       .map((r) => `  - ${yamlQuote(r)}`)
       .join("\n");
 
@@ -566,26 +562,21 @@
       `adapter: ${yamlQuote(st.adapter)}`,
       `engine_tier: ${yamlQuote(st.tier)}`,
       "",
-      "# 3 项必选核心维度（始终开启）",
       "core_dimensions:",
       '  - "identity_verification"',
       '  - "commercial_legal_compliance"',
       '  - "public_reputation"',
       "",
-      "# 已勾选的可插拔场景风险包",
       "enabled_risk_packs:",
       packsBlock,
       "",
-      "# 项目自定义红线（客观可核验标准）",
       "custom_red_lines:",
       redLinesBlock,
       "",
-      "# 机构先审联动策略",
       "org_propagation:",
       "  escalate_person_on_org_high_risk: true",
       "  attach_note_on_org_needs_review: true",
       "",
-      "# 一手依据硬门槛与防误杀策略",
       "policies:",
       "  require_primary_evidence_for_high_risk: true",
       "  low_footprint_fairness: true",
@@ -601,9 +592,7 @@
     const forbidden = st.forbidden.length
       ? st.forbidden
       : ["I hope this email finds you well", "pick your brain", "thoughts?", "赋能", "深度共创"];
-    const needsWarmup = ["linkedin", "x_dm", "instagram_dm", "xiaohongshu_dm", "douyin_dm"].includes(
-      st.channel
-    );
+    const needsWarmup = ["linkedin", "x_dm", "instagram_dm", "xiaohongshu_dm", "douyin_dm"].includes(st.channel);
 
     return [
       "# CARE Reach — Outreach Profile (Generated by CARE Workbench)",
@@ -655,27 +644,27 @@
     return [
       `请使用我已安装的 CARE 套件（$care-curate、$care-audit、$care-reach），为项目「${st.projectName}」初始化工作区并按顺序推进：`,
       "",
-      "### 一、先在当前目录创建以下 3 份配置文件（workspace/ 目录）",
-      `1. **目标与适配器**：${st.goal}｜适配器：${adapterLabel}｜地域：${(st.regions.length ? st.regions : ["待补充"]).join("、")}｜语言：${(st.languages.length ? st.languages : ["简体中文"]).join("、")}。`,
-      `2. **Stage 1（care-curate）**：`,
+      "### 一、先在当前目录写入 3 份配置文件（workspace/）",
+      `1. 目标与适配器：${st.goal}｜适配器：${adapterLabel}｜地域：${(st.regions.length ? st.regions : ["待补充"]).join("、")}｜语言：${(st.languages.length ? st.languages : ["简体中文"]).join("、")}。`,
+      `2. Stage 1（care-curate）：`,
       `   - 赛道拆解：${(st.tracks.length ? st.tracks : ["按标杆种子拆 3 条正交赛道"]).join("；")}`,
       `   - 硬排除项：${(st.exclusions.length ? st.exclusions : ["已接触名单、不活跃主体"]).join("；")}`,
       `   - 标杆种子：${(st.seeds.length ? st.seeds : ["请先向我确认 3–5 个标杆种子"]).join("；")}`,
-      `   - 严格遵守：先机构后个人、一手页核验、绝对禁止猜测邮箱；跑完 dedup_list.py 与 7 项质检后再用 handoff_to_audit.py 生成去偏置盲测输入。`,
-      `3. **Stage 2（care-audit）**：`,
+      `   - 严守红线：先机构后个人、一手核验、绝对禁猜邮箱；跑完 dedup_list.py 与 export_sourcing_table.py（7 项质检）后运行 handoff_to_audit.py 生成盲测交接文件。`,
+      `3. Stage 2（care-audit）：`,
       `   - 引擎档位：${tierLabel}`,
       `   - 风险包：3 核心维度 + ${packsText}`,
       `   - 自定义红线：${(st.redLines.length ? st.redLines : ["官方制裁与重大违法失信"]).join("；")}`,
-      `   - 严格遵守：一手依据硬门槛（URL 或国内结构化证据卡）、反误杀校准，并输出 Group A/B 极简拍板卡供我确认。`,
-      `4. **Stage 3（care-reach · 严格仅出草稿，绝不自动发送）**：`,
-      `   - 场景与主渠道：${st.scenario} / ${st.channel}（语言：${st.reachLang}）`,
+      `   - 严守红线：双重一手依据硬门槛 + 反误杀校准，输出 Group A/B 极简拍板卡供我确认。`,
+      `4. Stage 3（care-reach · Strictly Draft-Only，绝不自动发送）：`,
+      `   - 场景与渠道：${st.scenario} / ${st.channel}（语言：${st.reachLang}）`,
       `   - 发件人：${st.senderName}｜客观背书：${st.credibility}`,
       `   - 微价值与低摩擦 CTA：${st.microValue} → ${st.ask}`,
       `   - 禁用套话：${(st.forbidden.length ? st.forbidden : ["套话/硬推词"]).join("、")}`,
-      `   - 必须通过 prepare_reach_brief.py 拦截高风险对象，并运行 lint_outreach_drafts.py 通过反 AI 味与跨稿雷同度质检。`,
+      `   - 必须通过 prepare_reach_brief.py 拦截高风险，并运行 lint_outreach_drafts.py 通过反 AI 味与跨稿雷同度质检。`,
       "",
-      "### 二、现在请开始第一步",
-      "请先帮我在 `workspace/` 下写入 `project_profile.yaml`、`audit_config.yaml` 和 `reach_profile.yaml`，向我确认配置摘要无误后，立即启动 Stage 1（`$care-curate`）。",
+      "### 二、立即开始第一步",
+      "请先帮我在 workspace/ 下生成 project_profile.yaml、audit_config.yaml 与 reach_profile.yaml，向我展示摘要确认无误后启动 $care-curate。",
     ].join("\n");
   }
 
@@ -685,36 +674,35 @@
       prompt: {
         filename: "START_PROMPT.md",
         isPrompt: true,
-        desc: "最省事用法：直接复制下面这段定制指令发给已安装 CARE Skill 的 Agent，它会先自动为你建好 3 份 YAML 配置再启动流程。",
+        desc: "最省事用法：复制下面定制指令发给已装 CARE Skill 的 Agent，它会先自动为你创建 3 份 YAML 配置再启动流程。",
         content: buildAgentStartPrompt(st),
       },
       curate: {
         filename: "project_profile.yaml",
         isPrompt: false,
-        desc: "Stage 1 配置文件：保存至工作区 workspace/project_profile.yaml，供 $care-curate 读取目标赛道、排除项与标杆种子。",
+        desc: "Stage 1 配置文件：保存至 workspace/project_profile.yaml，供 $care-curate 读取赛道配额、排除项与标杆种子。",
         content: buildProjectProfileYaml(st),
       },
       audit: {
         filename: "audit_config.yaml",
         isPrompt: false,
-        desc: "Stage 2 配置文件：保存至工作区 workspace/audit_config.yaml，锁定引擎档位、风险包与防误杀硬红线。",
+        desc: "Stage 2 配置文件：保存至 workspace/audit_config.yaml，锁定引擎档位、风险包与防误杀硬红线。",
         content: buildAuditConfigYaml(st),
       },
       reach: {
         filename: "reach_profile.yaml",
         isPrompt: false,
-        desc: "Stage 3 配置文件：保存至工作区 workspace/reach_profile.yaml，定义发件人背书、微价值、主渠道与反 AI 套话禁词。",
+        desc: "Stage 3 配置文件：保存至 workspace/reach_profile.yaml，定义发件人背书、微价值、首选渠道与反 AI 套话禁词。",
         content: buildReachProfileYaml(st),
       },
     };
   }
 
   function renderWorkbenchOutput() {
-    const outputs = getGeneratedOutputs();
-    const cur = outputs[activeOutTab];
+    const cur = getGeneratedOutputs()[activeOutTab];
     outputDesc.textContent = cur.desc;
     outputCode.textContent = cur.content;
-    outputCode.classList.toggle("prompt-mode", cur.isPrompt);
+    outputCode.classList.toggle("is-prompt", cur.isPrompt);
   }
 
   function applyPreset(key) {
@@ -722,16 +710,17 @@
     if (!p) return;
     els.projectName.value = p.projectName;
     els.goal.value = p.goal;
-    els.adapter.value = p.adapter;
+    setAdapter(p.adapter);
     els.regions.value = p.regions;
     els.languages.value = p.languages;
     els.entityTypes.value = p.entityTypes;
     els.tracks.value = p.tracks;
     els.exclusions.value = p.exclusions;
     els.seeds.value = p.seeds;
-    els.tier.value = p.tier;
+    setTier(p.tier);
     els.riskPacks.forEach((cb) => {
       cb.checked = p.packs.includes(cb.value);
+      cb.closest(".pack-chip").classList.toggle("checked", cb.checked);
     });
     els.redLines.value = p.redLines;
     els.scenario.value = p.scenario;
@@ -754,10 +743,14 @@
     });
   });
 
-  // Live update on any form input
   Object.values(els).forEach((item) => {
     if (Array.isArray(item)) {
-      item.forEach((cb) => cb.addEventListener("change", renderWorkbenchOutput));
+      item.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          cb.closest(".pack-chip").classList.toggle("checked", cb.checked);
+          renderWorkbenchOutput();
+        });
+      });
     } else if (item) {
       item.addEventListener("input", renderWorkbenchOutput);
       item.addEventListener("change", renderWorkbenchOutput);
@@ -773,14 +766,11 @@
     });
   });
 
-  // Copy current output
   const btnCopyOut = document.getElementById("btn-copy-out");
   btnCopyOut.addEventListener("click", () => {
-    const cur = getGeneratedOutputs()[activeOutTab];
-    copyText(cur.content, btnCopyOut, "已复制 ✓");
+    copyText(getGeneratedOutputs()[activeOutTab].content, btnCopyOut, "已复制 ✓");
   });
 
-  // Download single file
   function triggerDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -832,8 +822,8 @@
       const lv = new DataView(lh);
       lv.setUint32(0, 0x04034b50, true);
       lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
-      lv.setUint16(8, 0, true); // Store (no compression)
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
       lv.setUint16(10, 0, true);
       lv.setUint16(12, 0, true);
       lv.setUint32(14, crc, true);
@@ -896,11 +886,10 @@
     showToast("已打包下载 care-workspace-config.zip（含 3 份 YAML + 启动词）");
   });
 
-  // Load default preset on init
   applyPreset("overseas_forum");
 
   /* =========================================================
-     5. Lightbox
+     5. Lightbox for CARE One-Pager
      ========================================================= */
   const lightbox = document.getElementById("lightbox");
   const openBtn = document.getElementById("open-lightbox");
@@ -917,12 +906,6 @@
 
   if (openBtn && lightbox) {
     openBtn.addEventListener("click", openLightbox);
-    openBtn.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openLightbox();
-      }
-    });
     closeBtn.addEventListener("click", closeLightbox);
     lightbox.addEventListener("click", (e) => {
       if (e.target === lightbox) closeLightbox();
