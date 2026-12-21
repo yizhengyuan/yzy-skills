@@ -15,6 +15,16 @@
 
 ---
 
+## CARE 模型理念一页纸
+
+> **Use Agents to scale care, not spam.** — 以英文自带的 **With Care（审慎做功）** 与 **Care About（真诚关切）** 双重底色，逆转传统 CRM「先群发、再筛选」的功利漏斗：前半段 `Curate + Audit` 零打扰审慎做功，后半段 `Reach + Engage` 高信任平等同行。
+
+<p align="center">
+  <img src="./docs/images/care_model_onepager.jpg" alt="CARE 模型英文含义解析一页纸" width="640" />
+</p>
+
+---
+
 ## 设计原则
 
 1. **零业务硬编码（Domain-Agnostic）**：不包含任何特定行业、活动或私有流程。所有目标画像、筛选边界与风险口径均通过项目配置文件（`project_profile.yaml` / `audit_config.yaml`）在任务启动时声明。
@@ -93,7 +103,9 @@ care-crm-skills/
 ├── LICENSE
 ├── .gitignore
 ├── docs/
-│   └── ARCHITECTURE.md                     # CARE 框架设计、三档引擎与适配器扩展说明
+│   ├── ARCHITECTURE.md                     # CARE 框架设计、三档引擎与适配器扩展说明
+│   └── images/
+│       └── care_model_onepager.jpg         # CARE 模型英文含义解析一页纸
 ├── care-curate/                            # Stage 1: 海外通用寻源、补全、去重与盲测交接
 │   ├── SKILL.md
 │   ├── references/

@@ -104,6 +104,12 @@
 - **[`care-audit`](./care-crm-skills/care-audit/SKILL.md)**：不绑定特定厂商或固定多模型——仅有 1 个模型（如 **ChatGPT Desktop Codex 模式**）时自动运行 **Tier 1 单模型双轮隔离**（Pass 1 中立采集禁定级 → Pass 2 怀疑论独立开链验真），具备 2 个或 3 个以上模型时自动升级为交叉校验或去标识双盲仲裁；内置 **3 项核心维度 + 4 套可插拔风险包**、**一手 URL 硬门槛**与 **Group A / B 极简拍板卡**。
 - **开箱即用**：全部 7 个自动化脚本均基于裸 `python3`（3.9+）标准库运行，默认导出 UTF-8-SIG `.csv` 与结构化 Markdown 报告；环境装有 `openpyxl` 时自动额外生成多 Sheet `.xlsx`。
 
+#### CARE 模型理念一页纸（Use Agents to scale care, not spam.）
+
+<p align="center">
+  <img src="./care-crm-skills/docs/images/care_model_onepager.jpg" alt="CARE 模型英文含义解析一页纸" width="620" />
+</p>
+
 ---
 
 ## 安装与更新方法
