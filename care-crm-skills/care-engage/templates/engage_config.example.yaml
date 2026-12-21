@@ -37,11 +37,15 @@ relationship_care:
   timing_not_now_recheck_days: 90
   dormant_tie_ping_days: 120
 
-# Anti-nag hard rules
+# Anti-nag, blind-classification & reliability hard rules
 policies:
   draft_only: true
+  blind_classification_before_drafting: true
+  require_source_quote_for_their_commitments: true
   permanent_do_not_contact_on_opt_out: true
+  curate_feedback_loop: true
   max_repeat_similarity_vs_last_touch: 0.70
+  max_questions_per_draft: 2
   forbidden_nag_phrases:
     - "just checking in"
     - "bumping this"

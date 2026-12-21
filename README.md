@@ -14,7 +14,7 @@
 | [**`care-crm-skills / care-curate`**](./care-crm-skills/care-curate/) | **CARE 框架阶段一（海外 + 国内双适配器）**：种子发散找人/找机构、存量名单零破坏补全、自动去重、7 项硬质检导出与盲测交接。 | `$care-curate` 或直接说明海内外寻源/名单整理需求 |
 | [**`care-crm-skills / care-audit`**](./care-crm-skills/care-audit/) | **CARE 框架阶段二（引擎自适应海内外背调）**：支持单模型双轮隔离（适配 ChatGPT Desktop Codex）/ 双模型 / 多模型双盲仲裁，内置 3 核心维度 + 5 套可插拔风险包、国内采审分离证据卡与极简 A/B 复核。 | `$care-audit` 或直接说明海内外背景核查需求 |
 | [**`care-crm-skills / care-reach`**](./care-crm-skills/care-reach/) | **CARE 框架阶段三（高信任多渠道破冰）**：背调门控准入，内置 4 套经典场景蓝图 × 6 大海内外渠道（邮件/LinkedIn/X/IG/小红书/抖音/微信）与反 AI 套话/反群发相似度质检，严格仅出草稿。 | `$care-reach` 或直接说明破冰邮件/社媒私信起草需求 |
-| [**`care-crm-skills / care-engage`**](./care-crm-skills/care-engage/) | **CARE 框架阶段四（双向跟进与长期关系）**：8 类回复分类、分渠道硬跟进上限与体面收尾、永久 Do-Not-Contact 锁、反催促/防重复质检与沉睡关系零索取微问候，严格仅出草稿。 | `$care-engage` 或直接说明回复跟进、婉拒留桥或关系台账维护需求 |
+| [**`care-crm-skills / care-engage`**](./care-crm-skills/care-engage/) | **CARE 框架阶段四（双向跟进、草稿教练与闭环回流）**：判读与起草分离的 8 类回复状态机、原文承诺台账预警、信任公式草稿教练点评、分渠道硬跟进上限与永久退出锁，并将婉拒归因与转介线索回流上游，严格仅出草稿。 | `$care-engage` 或直接说明回复盲判、草稿教练点评或关系台账维护需求 |
 
 ---
 
@@ -102,12 +102,12 @@
 
 [**完整说明与架构文档见 `care-crm-skills/README.md`**](./care-crm-skills/README.md)
 
-`care-crm-skills` 将商务拓展、学术交流、媒体公关与生态合作中的「找人 → 背调 → 触达 → 跟进（**C**urate · **A**udit · **R**each · **E**ngage）」抽象为**零业务硬编码、零外部重依赖**的完整开源 Agent Skills 四件套（**v1.3**，支持海外公开网 + 国内平台双适配）：
+`care-crm-skills` 将商务拓展、学术交流、媒体公关与生态合作中的「找人 → 背调 → 触达 → 跟进（**C**urate · **A**udit · **R**each · **E**ngage）」抽象为**零业务硬编码、零外部重依赖**的完整开源 Agent Skills 四件套（**v1.4**，支持海外公开网 + 国内平台双适配，并打通 `E → C` 复盘回流飞轮）：
 
 - **[`care-curate`](./care-crm-skills/care-curate/SKILL.md)**：围绕用户自建的 `project_profile.yaml` 与标杆种子执行机构/个人双轨寻源或存量名单补全，支持海外公开网与国内主流社媒/工商平台双适配器，内置反猜测邮箱铁律、多维归一化去重、7 项硬质检与去偏置交接脚本。
 - **[`care-audit`](./care-crm-skills/care-audit/SKILL.md)**：不绑定特定厂商或固定多模型——仅有 1 个模型（如 **ChatGPT Desktop Codex 模式**）时自动运行 **Tier 1 单模型双轮隔离**（Pass 1 中立采集禁定级 → Pass 2 怀疑论独立验真），具备 2 个或 3 个以上模型时自动升级为交叉校验或去标识双盲仲裁；内置 **3 项核心维度 + 5 套可插拔风险包（含国内商事与内容合规包）**、**国内「采审分离」结构化证据卡导入**、**一手 URL/证据卡双重硬门槛**与 **Group A / B 极简拍板卡**。
 - **[`care-reach`](./care-crm-skills/care-reach/SKILL.md)**：承接背调放行名单（强制拦截高风险），融合经典破冰法则与百万级回复率实证数据，内置 **4 套可插拔场景蓝图 × 6 大海内外渠道**（极简/正式邮件、LinkedIn、X/Instagram、小红书/抖音/B站、微信）与「反 AI 套话 + 跨稿反群发相似度」自动质检，**严格仅输出待人工审核草稿、绝不自动群发**。
-- **[`care-engage`](./care-crm-skills/care-engage/SKILL.md)**：管理首触之后的全生命周期互动，内置 **8 类回复状态机**、分渠道跟进硬上限（到限自动触发体面收尾并停手）、永久 `Do-Not-Contact` 退出锁、反催促/防复制粘贴质检以及沉睡老友零索取微问候节奏。
+- **[`care-engage`](./care-crm-skills/care-engage/SKILL.md)**：管理首触之后的全生命周期互动，内置**判读与起草分离**的 8 类对方行为状态机、**原文证据承诺台账与逾期预警**、**开口前信息补齐简报 + 信任公式草稿教练点评**、分渠道跟进硬上限、永久 `Do-Not-Contact` 锁、反催促/防重复/单请求质检，以及将婉拒归因与转介线索自动回流至 `care-curate` 的闭环飞轮。
 - **开箱即用**：全部 12 个自动化脚本均基于裸 `python3`（3.9+）标准库运行，默认导出 UTF-8-SIG `.csv` 与结构化 Markdown 报告；环境装有 `openpyxl` 时自动额外生成多 Sheet `.xlsx`。
 
 #### CARE 模型理念一页纸（Use Agents to scale care, not spam.）

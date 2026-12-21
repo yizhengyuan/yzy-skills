@@ -97,3 +97,47 @@
 >
 > Best,
 > Jordan
+
+---
+
+## 7. 有条件兴趣 / 追问细节（`curious_asking_info` — SPIN 轻提问探明真实顾虑）
+
+- **适用**：对方没有直接拒绝，也没有直接答应，而是问具体边界或流露出顾虑（如「听起来不错，但我们下半年人手紧 / 不确定受众是否匹配」）。
+- **原则**：先用 2 句话**坦诚直答**（不夸大、不遮掩限制），再用 **1 个低摩擦 SPIN 轻提问**探明对方最在乎的限制条件，而不是一口气发长篇大论或逼着定时间。
+
+### 虚构示例（EN）
+> Hi Maya,
+>
+> Great questions — keeping answers brief:
+> - **Time commitment**: 45-minute panel + optional dinner (no advance slide deck required).
+> - **Audience**: ~35 municipal planners and structural engineers; strictly non-commercial and off-the-record.
+>
+> To make sure it's genuinely worth your afternoon, is there a specific question around timber fire-testing that your team is wrestling with right now — or is autumn travel the main constraint?
+>
+> Best,
+> Jordan
+
+### 虚构示例（ZH）
+> 陈老师您好，您问的两个点直接跟您坦诚同步：
+> 1. **时间投入**：线上对谈 40 分钟，不需要提前做 PPT，我们会提前 3 天把 3 个核心问题发您过目；
+> 2. **内容边界**：纯行业实务交流，不带商业植入，成稿发布前会请您先确认原话。
+>
+> 为了不占用您宝贵时间，方便请教一句：您目前最在意的是议题深度是否契合，还是 11 月档期本身比较紧？按您的真实情况来就好。
+
+---
+
+## 8. 草稿教练点评示范（Coach Critique — 信任公式改写前后对比）
+
+### 用户原始草稿（存在高 Self-Orientation + 多重请求 + 愧疚感）
+> 林老师您好，上周给您发了邮件一直没收到回复，不知道您看到了吗？我们这次圆桌特别希望能请到您，您看您下周二、周四还是周五有空？另外方便把您最近的案例资料也发我一份吗？如果您没空的话，能不能帮我推荐两位同行？期待您的尽快回复！
+
+### 教练诊断（Trusted Advisor 信任公式 + 3 项战术检查）
+- **自我导向（Self-Orientation · 高风险）**：连续 4 个"我希望/方便发我/帮我推荐/尽快回复"，全程围着我方需求转；
+- **亲近感（Intimacy · 高风险）**：开篇「一直没收到回复，不知道您看到了吗」带明显催促与愧疚施压；
+- **单请求 & 低回复成本（不通过）**：一段里塞了 **3 个并行请求**（约时间 + 要资料 + 要推荐人），收件人心理负担过重；
+- **新价值（缺失）**：没有补充任何新信息或体面出口。
+
+### 保留原声的建议改写版（微价值 + 单请求 + 低压出口）
+> 林老师您好，顺手补一条小进展：我们刚整理完 6 座城市的木构审批对比一页简表，正好回应了您上月文章里提到的保险条款卡点。
+>
+> 猜想您最近排期很满，我先把这份一页简表发您翻翻，是否契合 10 月圆桌完全看您时间——如果您感兴趣，回我一个「发来看看」就行；若这季度不方便，也完全不用回复。

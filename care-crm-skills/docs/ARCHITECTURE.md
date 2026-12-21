@@ -1,6 +1,6 @@
 # CARE Architecture & Design Notes
 
-本文档说明 **CARE Skills**（v1.3 Complete 4-Stage Edition: Curate · Audit · Reach · Engage）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新渠道适配器。
+本文档说明 **CARE Skills**（v1.4 Closed-Loop 4-Stage Edition: Curate · Audit · Reach · Engage）的核心架构决策，帮助团队理解如何将其稳定迁移至自身业务，以及如何按需扩展新引擎、新风险包与新渠道适配器。
 
 ---
 
@@ -72,12 +72,13 @@
 
 ---
 
-## 6. Stage 4（`care-engage`）设计边界：关系节奏上限与永久退出保护
+## 6. Stage 4（`care-engage`）设计边界：盲态判读、原文承诺与上游闭环回流
 
-传统 CRM 往往鼓励无限自动跟进直到成交或拉黑；`care-engage` 通过本地有状态台账与硬编码纪律实现反向约束：
+传统 CRM 往往鼓励无限自动跟进并按「我方发了几封邮件」制造虚假进度；`care-engage` 延续 Stage 2 `care-audit` 的「采审分离」与「一手依据硬门槛」基因，通过本地有状态台账与硬编码纪律实现反向约束：
 
-1. **状态机台账引擎（`update_relationship_ledger.py`）**：将全部联系人映射到 8 类标准状态；按渠道强锁跟进上限（如邮件最多 3 轮、微信/小红书/X 最多 1 轮），最后一轮自动切换为「体面收尾（Graceful Close）」，达上限后自动归档为 `closed_no_reply`；任何 `hard_opt_out` 永久写入 `do_not_contact: true` 不可逆锁死。
-2. **反催促质检器（`lint_followup_drafts.py`）**：强制拦截发往 DNC 或已达上限对象的草稿，扫描 `"just checking in"` / `"bumping this"` / 「您看到了吗」等低质量催促词，并比对上次已发摘要防止复制粘贴空手跟进。
+1. **判读与起草分离 + 对方行为状态机（`update_relationship_ledger.py`）**：状态只按「对方做了什么」定义；面对高语境模糊回复先盲态摘录原话再起草，防止确认偏误把客套婉拒错判成意向；按渠道强锁跟进上限（如邮件最多 3 轮、微信/小红书/X 最多 1 轮），最后一轮自动切换为「体面收尾」，达上限自动归档；任何 `hard_opt_out` 永久写入 `do_not_contact: true` 不可逆锁死。
+2. **原文承诺台账与两层跟进指导**：追踪 `owner: us | them` 双方承诺与到期预警，凡对方承诺缺 `source_quote` 原文引用一律标记未核实；指导拆为「Layer 1 开口前信息补齐简报（含 `missing_info` 缺口）」与「Layer 2 信任公式草稿教练点评（*The Trusted Advisor*）」。
+3. **反催促单请求质检与上游回流（`lint_followup_drafts.py` + `curate_feedback_summary.md`）**：拦截发往 DNC/达上限对象草稿、催促黑名单、复制粘贴重复跟进及国内私信站外导流，并对单封 ≥ 3 个问号（拉高对方回复成本）或存在未解决 `missing_info` 发出告警；同时自动汇总 `outcome_reason` 婉拒归因与 `referral_leads` 转介线索回流给 Stage 1 `care-curate`，让 CARE 形成 `C → A → R → E → C` 自校准飞轮。
 
 ---
 

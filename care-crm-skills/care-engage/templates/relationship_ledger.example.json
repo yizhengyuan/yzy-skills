@@ -1,6 +1,6 @@
 {
-  "schema_version": "care-relationship-ledger/1.0",
-  "note": "100% synthetic placeholder ledger illustrating all CARE Engage relationship states.",
+  "schema_version": "care-relationship-ledger/1.1",
+  "note": "100% synthetic placeholder ledger illustrating CARE Engage states, quote-backed commitments, missing_info, and Stage 1 curate feedback.",
   "updated_at": "2026-12-21",
   "contacts": [
     {
@@ -18,6 +18,10 @@
       "last_reply_summary": "",
       "ooo_return_date": "",
       "dormant_ping_date": "",
+      "commitments": [],
+      "missing_info": [],
+      "outcome_reason": "",
+      "referral_leads": [],
       "notes": "Sent formal roundtable note; due for 1st value-add follow-up after +6 days."
     },
     {
@@ -26,16 +30,30 @@
       "organization": "青禾木作工作室",
       "channel": "xiaohongshu_dm",
       "contact_destination": "https://www.xiaohongshu.com/user/example",
-      "status": "positive_ready",
+      "status": "curious_asking_info",
       "do_not_contact": false,
       "followups_sent": 0,
       "first_sent_date": "2026-12-18",
       "last_touch_date": "2026-12-20",
       "last_sent_excerpt": "刚认真看了你上篇再生木桌面的涂装对比笔记，问下方便看份简短介绍吗？",
-      "last_reply_summary": "回复有兴趣，请把一页简要专题说明发到主页公开邮箱。",
+      "last_reply_summary": "回复有兴趣，询问是否纯非商业交流，并请把一页简要专题说明发到主页公开邮箱。",
       "ooo_return_date": "",
       "dormant_ping_date": "",
-      "notes": "Immediate priority: send 1-page overview via her public email."
+      "commitments": [
+        {
+          "owner": "us",
+          "what": "发送 1 页非商业专题说明至公开邮箱",
+          "due_date": "2026-12-21",
+          "source_quote": "方便的话可以把一页简介发到我主页邮箱，我看看时间。",
+          "status": "open"
+        }
+      ],
+      "missing_info": [
+        "确认 10 月线上对谈是否开放观众 Q&A"
+      ],
+      "outcome_reason": "",
+      "referral_leads": [],
+      "notes": "Resolve missing_info first, then answer concisely with 1 low-friction SPIN question."
     },
     {
       "target_id": "PER-0003",
@@ -43,16 +61,28 @@
       "organization": "Northwind Review",
       "channel": "email_direct",
       "contact_destination": "alex@northwind.example.org",
-      "status": "timing_not_now",
+      "status": "polite_decline",
+      "decline_acknowledged": true,
       "do_not_contact": false,
       "followups_sent": 1,
-      "first_sent_date": "2026-09-10",
-      "last_touch_date": "2026-09-15",
-      "last_sent_excerpt": "Completely understand — Q3 print deadline is intense. Will share our summary in December.",
-      "last_reply_summary": "Q3 print issue locked; happy to reconnect in late December.",
+      "first_sent_date": "2026-11-10",
+      "last_touch_date": "2026-11-18",
+      "last_sent_excerpt": "Thank you for the kind reply and the pointer to Dana — wishing you a smooth winter issue.",
+      "last_reply_summary": "Winter print issue locked; suggested reaching out to Dana Patel at Coastal Civic Press.",
       "ooo_return_date": "",
-      "dormant_ping_date": "2026-12-20",
-      "notes": "Due for gentle zero-pressure Q4/winter reconnect."
+      "dormant_ping_date": "",
+      "commitments": [],
+      "missing_info": [],
+      "outcome_reason": "timing_conflict",
+      "referral_leads": [
+        {
+          "name": "Dana Patel (Synthetic)",
+          "organization": "Coastal Civic Press",
+          "context": "Covers European municipal timber policy",
+          "source_quote": "Dana Patel at Coastal Civic Press covers municipal timber policy closely — worth a note."
+        }
+      ],
+      "notes": "Gracefully declined and bridged; feed referral back to Stage 1 care-curate."
     },
     {
       "target_id": "PER-0004",
@@ -69,6 +99,10 @@
       "last_reply_summary": "Please remove me from your list.",
       "ooo_return_date": "",
       "dormant_ping_date": "",
+      "commitments": [],
+      "missing_info": [],
+      "outcome_reason": "topic_mismatch",
+      "referral_leads": [],
       "notes": "Permanently locked Do-Not-Contact."
     }
   ]

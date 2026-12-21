@@ -6,14 +6,14 @@
 
 **CARE** 将商业拓展、学术交流、媒体公关与生态合作中高频出现的「找人 → 背调 → 触达 → 跟进」抽象为四阶段标准化 Agent Skill 体系。
 
-本目录 **v1.3（完整四阶段 CARE Agent CRM 开源套件 · 海外公开网 + 国内平台双适配）** 已全部开源四个核心模块：
+本目录 **v1.4（完整四阶段 CARE Agent CRM 开源闭环套件 · 海外公开网 + 国内平台双适配）** 已全部开源四个核心模块：
 
 | 阶段 | Skill 目录 | 核心能力 | 适用引擎 / 边界 |
 | :--- | :--- | :--- | :--- |
 | **C — Curate** | [`care-curate`](./care-curate/SKILL.md) | 种子发散寻源、存量名单补全、自动去重、一手来源校验、去偏置交接（支持海外公开网 + 国内社媒/工商双适配器） | 任意具备联网检索与 Python 执行能力的 Agent |
 | **A — Audit** | [`care-audit`](./care-audit/SKILL.md) | **引擎自适应**背景调查与风险核查（单模型双轮隔离 / 双模型交叉 / 多模型盲跑双盲仲裁）、5 套可插拔风险包、国内「采审分离」证据卡导入与极简二选一复核 | **1 个模型即可开跑**（如仅使用 ChatGPT Desktop Codex），多模型时自动升档 |
 | **R — Reach** | [`care-reach`](./care-reach/SKILL.md) | 高信任多渠道破冰起草（4 套可插拔场景蓝图 × 6 大海内外渠道：极简/正式邮件、LinkedIn、X/IG、小红书/抖音、微信）+ 背调门控准入 + 反 AI 套话与反群发雷同度质检 | **严格仅出草稿，绝不自动发送**；经人工审核后自行发出 |
-| **E — Engage** | [`care-engage`](./care-engage/SKILL.md) | 8 类回复分类与应对、分渠道硬跟进上限（自动触发体面收尾与停手归档）、永久 Do-Not-Contact 锁死、反催促/反复制粘贴质检与沉睡老友零索取微问候 | **严格仅出草稿与行动清单**；绝不催促打扰，永久尊重退出权 |
+| **E — Engage** | [`care-engage`](./care-engage/SKILL.md) | 判读与起草分离的 8 类回复状态机、原文证据承诺台账、开口前信息补齐简报 + 信任公式草稿教练点评、分渠道硬跟进上限与永久退出锁，并将婉拒归因与转介线索回流上游 `care-curate` | **严格仅出草稿、简报与点评**；绝不催促打扰，永久尊重退出权 |
 
 ---
 
@@ -170,19 +170,20 @@ care-crm-skills/
 │   └── scripts/
 │       ├── prepare_reach_brief.py          # 背调门控准入（拦截高风险）+ 渠道分流与锚点槽位
 │       └── lint_outreach_drafts.py         # 反 AI 套话、长度卡尺、风控与批量雷同度反群发质检
-└── care-engage/                            # Stage 4: 双向持续同行、节奏跟进与长期关系维系（严格仅出草稿）
+└── care-engage/                            # Stage 4: 双向持续同行、节奏跟进、草稿教练与闭环回流（严格仅出草稿）
     ├── SKILL.md
     ├── references/
-    │   ├── engage_principles.md            # 弱连接、沉睡关系维护、微价值跟进与无压迫收尾原则
-    │   ├── reply_taxonomy.md               # 8 类回复/关系状态分类与对应响应动作矩阵
+    │   ├── engage_principles.md            # 信任公式、互惠承诺、SPIN 轻提问、微价值跟进与弱连接原则
+    │   ├── reply_taxonomy.md               # 8 类对方行为状态、盲态判读协议与上游归因标签
+    │   ├── coach_critique_rubric.md        # 两层指导：开口前信息补齐简报 + Trusted Advisor 信任公式草稿点评
     │   ├── cadence_and_channels.md         # 分渠道硬跟进上限、间隔天数与事后致谢/长尾保鲜节奏
-    │   └── response_playbooks.md           # 全场景 EN/ZH 示范（微价值跟进/体面收尾/转交同事/婉拒留桥/零索取问候）
+    │   └── response_playbooks.md           # 全场景 EN/ZH 示范（微价值/体面收尾/转交/婉拒/SPIN 追问/教练改写）
     ├── templates/
-    │   ├── engage_config.example.yaml      # 可定制跟进节奏与反催促禁词配置示例
-    │   └── relationship_ledger.example.json# 关系台账标准结构示例（虚构示例）
+    │   ├── engage_config.example.yaml      # 可定制跟进节奏、盲判与反催促禁词配置示例
+    │   └── relationship_ledger.example.json# 关系与承诺台账标准结构示例（含原文依据与转介线索）
     └── scripts/
-        ├── update_relationship_ledger.py   # 状态机台账引擎：DNC 永久锁、硬上限自动收尾与今日待办队列
-        └── lint_followup_drafts.py         # DNC 拦截、反催促黑名单与防复制粘贴重复跟进质检
+        ├── update_relationship_ledger.py   # 状态机 + 承诺预警 + DNC 永久锁 + 回流 care-curate 复盘摘要
+        └── lint_followup_drafts.py         # DNC 拦截、反催促、防复制粘贴、国内导流与单请求/缺失信息质检
 ```
 
 ---
@@ -216,11 +217,13 @@ care-crm-skills/
         ▼  逐人补齐 1–2 个真实锚点 + 社媒 3-2-1 预热计划 + 按场景与渠道起草
 9. lint_outreach_drafts.py（字数/套话/占位符/风控/跨稿雷同度反群发质检）→ 人工审核发出
         │
-        ▼  [care-engage · 严格仅出草稿，永久尊重退出权]
-10. update_relationship_ledger.py（8 类状态分类、DNC 永久锁、分渠道上限自动计算今日待办队列）
+        ▼  [care-engage · 严格仅出草稿与教练点评，永久尊重退出权]
+10. 盲态信号判读 → update_relationship_ledger.py（8 类对方行为状态、原文承诺预警、DNC 永久锁与今日待办）
         │
-        ▼  按状态起草微价值跟进 / 体面收尾 / 转交同事 / 婉拒留桥 / 沉睡老友零索取微问候
-11. lint_followup_drafts.py（DNC 硬拦截 + 反催促黑名单 + 防复制粘贴检查）→ 人工审核并回写台账
+        ▼  开口前信息补齐简报（Layer 1）→ 按状态起草或信任公式草稿教练点评（Layer 2）
+11. lint_followup_drafts.py（DNC + 反催促 + 防复制粘贴 + 单请求/缺失信息告警）→ 人工审核并回写台账
+        │
+        └── curate_feedback_summary.md（婉拒归因 + 渠道响应率 + 转介线索回流至 Step 1 care-curate）
 ```
 
 ---
@@ -231,6 +234,7 @@ care-crm-skills/
 - [x] **v1.1**: 新增国内平台双适配器（`domestic_platforms`）、第 5 套「国内商事信用与内容合规」风险包、采审分离证据卡导入脚本（`ingest_evidence_cards.py`）与双重一手依据硬门槛
 - [x] **v1.2**: 开源 Stage 3 `care-reach`（高信任多渠道破冰起草：4 套可插拔场景 × 6 大海内外渠道 + 背调门控 + 反 AI 套话与反群发相似度质检，严格仅出草稿）
 - [x] **v1.3**: 开源 Stage 4 `care-engage`（8 类回复分类、分渠道硬跟进上限、永久 Do-Not-Contact 锁、反催促/防重复质检与长期沉睡关系零索取微问候）
+- [x] **v1.4**: 升级 `care-engage` 形成 `C → A → R → E → C` 完整闭环（判读与起草分离、原文证据承诺台账与逾期预警、开口前简报 + 《The Trusted Advisor》信任公式草稿教练点评、单请求低摩擦检测及婉拒归因/转介线索回流 `care-curate`）
 
 ---
 

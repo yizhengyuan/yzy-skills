@@ -3,14 +3,16 @@
 CARE Engage — Anti-Nag, DNC-Protected Follow-Up Draft Linter & Review Exporter.
 
 Strictly draft-only (never sends). Checks every drafted follow-up or reply
-against 5 CARE relationship-respect rules:
+against 6 CARE relationship-respect rules:
   1. Permanent Do-Not-Contact & hard follow-up cap check against ledger.
   2. Anti-nag & guilt-trip phrase blacklist ("just checking in", "bumping this",
      "did you see my last email", "I never heard back", "您看到了吗", "怎么还没回复").
   3. Anti-copy-paste check against `last_sent_excerpt` for silent follow-ups
      (ensures each bump adds new value or executes a graceful close).
   4. Channel length limits & domestic social off-platform contact guard.
-  5. Unresolved placeholder guard (`[Name]`, `{{...}}`, `TBD`, `【填入...】`).
+  5. Single-ask / low-reply-cost check (flags >= 3 questions in one message) &
+     ledger `missing_info` pre-send reminder.
+  6. Unresolved placeholder guard (`[Name]`, `{{...}}`, `TBD`, `【填入...】`).
 
 Outputs:
   - followup_drafts_review.csv (+ optional .xlsx)
@@ -74,6 +76,7 @@ FOLLOWUP_CAPS: dict[str, dict[str, int]] = {
 
 PLACEHOLDER_RE = re.compile(r"(\{\{[^}]+\}\}|\[(?:Name|First Name|Company|Date|Link|Insert[^\]]*)\]|【(?:填入|此处|待补)[^】]*】|\bTBD\b|\bTODO\b)", flags=re.IGNORECASE)
 DOMESTIC_OFFPLATFORM_RE = re.compile(r"(加我微信|加个微信|微信号|v信|加v|\+v\b|vx[:：\s]*[a-z0-9_\-]|1[3-9]\d{9})", flags=re.IGNORECASE)
+URL_RE = re.compile(r"https?://\S+", flags=re.IGNORECASE)
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
 CSV_COLUMNS = [
@@ -187,6 +190,7 @@ def main() -> int:
     parser.add_argument("--ledger", help="Optional relationship_ledger.json to enforce DNC lock, follow-up caps, and anti-repeat check")
     parser.add_argument("--output-dir", required=True, help="Output directory for review CSV/XLSX/MD and lint_report.json")
     parser.add_argument("--max-repeat-similarity", type=float, default=0.70, help="Max similarity against last_sent_excerpt for silent follow-ups (default: 0.70)")
+    parser.add_argument("--max-questions", type=int, default=2, help="Warn when a single draft contains more than this many questions (default: 2; protects single-ask low reply friction)")
     parser.add_argument("--strict", action="store_true", help="Exit code 2 if any draft fails lint")
     parser.add_argument("--no-xlsx", action="store_true", help="Skip optional .xlsx output")
     args = parser.parse_args()
@@ -260,7 +264,16 @@ def main() -> int:
         if channel in ("xiaohongshu_dm", "douyin_dm") and DOMESTIC_OFFPLATFORM_RE.search(body):
             errors.append(f"domestic_offplatform_contact_in_{channel}_dm")
 
-        # Gate 5: Unresolved placeholders
+        # Gate 5: Single-ask / low-reply-cost question count & unresolved missing_info check
+        body_no_urls = URL_RE.sub("", body)
+        q_count = len(re.findall(r"[?？]+", body_no_urls))
+        if q_count > args.max_questions:
+            warnings.append(f"too_many_questions_high_reply_friction ({q_count} > {args.max_questions}; keep to 1 clear low-friction ask)")
+        missing_info = lrec.get("missing_info") or []
+        if isinstance(missing_info, list) and missing_info:
+            warnings.append(f"contact_has_unresolved_missing_info ({'; '.join(str(x) for x in missing_info)})")
+
+        # Gate 6: Unresolved placeholders
         phs = PLACEHOLDER_RE.findall(combined)
         if phs:
             errors.append(f"unresolved_placeholders:{', '.join(sorted(set(phs)))}")

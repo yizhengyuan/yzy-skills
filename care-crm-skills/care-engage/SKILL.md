@@ -1,24 +1,33 @@
 ---
 name: care-engage
 description: >
-  High-trust follow-up, reply-triage, graceful-decline, and long-term
-  relationship maintenance skill (Stage 4 of CARE: Curate -> Audit -> Reach ->
-  Engage). Strictly draft-only and rhythm-disciplined (never auto-sends, never
-  nags, and permanently honors Do-Not-Contact opt-outs). Synthesizes empirical
-  follow-up spacing research, value-add bump psychology, graceful decline &
-  referral pivots, and dormant-tie relationship care across email and social
-  channels. Includes zero-dependency Python scripts for stateful relationship
-  ledger tracking, daily action queues, and anti-nag draft linting.
+  High-trust follow-up, blind reply-triage, quote-backed commitment tracking,
+  Trusted-Advisor draft coaching, graceful-decline, and dormant-tie maintenance
+  skill (Stage 4 of CARE: Curate -> Audit -> Reach -> Engage). Strictly
+  draft-only and rhythm-disciplined (never auto-sends, never nags, and
+  permanently honors Do-Not-Contact opt-outs). Separates blind reply
+  classification from drafting, tracks quote-verified mutual commitments,
+  supports both Pre-Reply Context Briefs and Coach Critique mode (Maister's
+  Trust Equation), and feeds decline reasons and referral leads back to
+  care-curate. Includes zero-dependency Python scripts.
 ---
 
-# CARE — Engage（双向持续同行、节奏跟进与长期关系维系 · 严格仅出草稿）
+# CARE — Engage（双向持续同行、节奏跟进、草稿教练与长期关系维系 · 严格仅出草稿）
 
-`care-engage` 是 **CARE** 框架的第四阶段，负责接住 `care-reach` 发出后的全部后续互动：把传统 CRM 功利短视的「催单打扰 / 签单即止（Chase / Close）」，升级为**克制有节奏的跟进、体面婉拒留桥与长期弱连接维护（Engage）**。
+`care-engage` 是 **CARE** 框架的第四阶段，负责接住 `care-reach` 发出后的全部后续互动：把传统 CRM 功利短视的「催单打扰 / 签单即止（Chase / Close）」，升级为**克制有节奏的跟进、体面婉拒留桥、可信承诺兑现与长期弱连接复利（Engage）**，并将婉拒归因与转介线索回流给 Stage 1 `care-curate`，让整套 CARE 从直线流水线进化为自校准飞轮（`C → A → R → E → C`）。
 
-本 Skill 坚持三条不可违背的底线：
-1. **绝不催促骚扰（Anti-Nag Hard Cap）**：每条渠道严格锁死最大跟进次数（邮件默认首触后最多跟进 3 轮，社媒/微信默认最多 1–2 轮），到达上限自动转入「体面收尾」或「休眠归档」，绝不死缠烂打；
-2. **绝不「空手敲门」（Value-Add Only）**：彻底禁用 `"Just checking in"` / `"Bumping this up"` / 「在吗」/「您看到我上次邮件了吗」等零价值催促句；每一次沉默跟进都必须附带**新视角、微价值或体面收尾选择**；
-3. **永久尊重退出权（Permanent Do-Not-Contact）** + **严格仅出草稿（Draft-Only）**：任何明确表示不愿再被联系的对象立即写入 `do_not_contact` 永久锁死；所有回复与跟进均仅生成人工审阅草稿，绝不自动发送。
+本 Skill 坚持四条不可违背的底线：
+1. **阶段只看对方动作 + 判读与起草分离**：状态严格按「对方做了什么」定义（不按我方发了几封邮件定义）；遇到高语境或模糊回复，先盲态判读对方原话、再进入起草，防止把客套婉拒错读为有意向；
+2. **承诺台账 + 原文证据硬门槛**：明确追踪「我方答应了什么 / 对方答应了什么 / 各自到期日」；**无原文引用（`source_quote`）不得记为对方已承诺**，我方承诺到期日享有最高预警优先级；
+3. **绝不催促骚扰 + 绝不空手敲门**：每条渠道严格锁死最大跟进次数（邮件默认最多 2–3 轮，社媒/微信默认最多 1 轮），达上限自动转入体面收尾与停手归档；彻底禁用 `"Just checking in"` / 「您看到了吗」等零价值催促句，且单封只留 1 个低摩擦请求；
+4. **永久尊重退出权 + 严格仅出草稿**：任何 `hard_opt_out` 永久锁入 `do_not_contact` 不可逆；所有回复、跟进与点评均仅生成人工审阅内容，绝不自动发送。
+
+---
+
+## 两种常用入口
+
+- **入口 A（批量关系台账与每日跟进）**：按下方 5 步闭环维护 `relationship_ledger.json`，每天产出承诺预警、今日待办简报（含缺失信息提醒）、草稿审阅包与回流给 `care-curate` 的复盘摘要。
+- **入口 B（单条消息盲判 / 草稿教练点评）**：直接贴入一段对方回复（邮件/微信/社媒截图文字）或你自己写好的草稿，先运行 [`references/reply_taxonomy.md`](./references/reply_taxonomy.md) 的盲态判读协议，再按 [`references/coach_critique_rubric.md`](./references/coach_critique_rubric.md) 输出「开口前信息补齐简报」或基于《The Trusted Advisor》信任公式的「教练点评 + 保留原声改写」。
 
 ---
 
@@ -27,13 +36,13 @@ description: >
 ### Step 1：对齐跟进节奏与关系台账配置
 
 如果工作区尚无 `engage_config.yaml`，可参考 [`templates/engage_config.example.yaml`](./templates/engage_config.example.yaml) 快速确认 3 项参数（不填则使用默认最佳实践）：
-1. **渠道跟进上限与间隔**（默认：邮件首触后 Day +4 / +10 / +18 最多 3 次；社媒私信 Day +5 最多 1–2 次；微信 Day +4 最多 1 次）；
-2. **休眠/沉睡关系回访周期**（默认：合作/对话结束后 Day +2 致谢，长期弱连接每 90–180 天零索取轻问候）；
-3. **本批次项目背景与可继续提供的微价值素材**（新数据、总结一页纸、公开成果或合适转介人选）。
+1. **渠道跟进上限与间隔**（默认：邮件首触后 Day +4 / +10 / +18 最多 3 次；正式机构邮件 2 次；LinkedIn 2 次；X/IG/小红书/抖音/微信 1 次）；
+2. **休眠/沉睡关系回访周期**（默认：合作结束后 48 小时致谢，`timing_not_now` 90 天后轻联，长期弱连接 120–180 天零索取微问候）；
+3. **本批次可提供的微价值素材**（一页总结、新数据、公开成果或合适转介人选）。
 
-### Step 2：录入往来状态并生成「今日行动清单」
+### Step 2：盲态判读往来信号 → 更新台账与承诺预警
 
-将已发出的触达记录（可直接承接 `care-reach` 的 `reach_drafts_review.csv` 或已有关系表）与最新收到的对方回复/状态更新喂给台账脚本：
+先按 [`references/reply_taxonomy.md`](./references/reply_taxonomy.md) 的**盲态信号判读协议**（只看对方原文、屏蔽我方期望）识别每条新回复的 8 类状态、原文证据、双方承诺（`commitments`）、缺失信息（`missing_info`）以及可选的婉拒归因（`outcome_reason`）与转介线索（`referral_leads`），再运行台账引擎：
 
 ```bash
 python3 ./scripts/update_relationship_ledger.py \
@@ -44,28 +53,22 @@ python3 ./scripts/update_relationship_ledger.py \
 ```
 
 脚本会自动完成：
-- 按 [`references/reply_taxonomy.md`](./references/reply_taxonomy.md) 的 **8 类关系状态**更新每个联系人记录；
-- 永久锁死 `hard_opt_out`（`do_not_contact: true`），阻止一切后续提醒与起草；
-- 按 [`references/cadence_and_channels.md`](./references/cadence_and_channels.md) 自动计算每位联系人的 `next_action` 与 `due_date`，过滤出今天真正需要动作的 **`today_action_queue.json`**、全量 **`relationship_ledger.csv`**（可选 `.xlsx`）和一眼扫完的 **`engage_brief.md`**。
+- 按 **8 类状态机**更新联系人，并永久锁死 `hard_opt_out`（`do_not_contact: true`）；
+- 校验**承诺台账原文证据硬门槛**（标记无 `source_quote` 的未核实承诺），在 `engage_brief.md` 顶部单列「**即将到期 / 逾期承诺预警**」（优先突出 `owner: us`）；
+- 按 [`references/cadence_and_channels.md`](./references/cadence_and_channels.md) 计算今日真正需要动作的 **`today_action_queue.json`**、全量 **`relationship_ledger.csv`**（可选 `.xlsx`）、一目了然的 **`engage_brief.md`**（含 `missing_info` 缺口标注）以及回流上游的 **`curate_feedback_summary.md`**。
 
-### Step 3：按 8 类状态精准匹配应对策略
+### Step 3：两层跟进指导——「开口前简报」+「精准起草或教练点评」
 
-阅读 [`references/reply_taxonomy.md`](./references/reply_taxonomy.md) 与 [`references/response_playbooks.md`](./references/response_playbooks.md)，针对 `today_action_queue.json` 中的每一条动作起草回应（或单条往来聊天截图/邮件直接发来逐条诊断起草）：
+阅读 [`references/coach_critique_rubric.md`](./references/coach_critique_rubric.md) 与 [`references/response_playbooks.md`](./references/response_playbooks.md)：
 
-| 状态类别 | 核心动作原则 |
-| :--- | :--- |
-| **`positive_ready`**（明确感兴趣/同意） | **最快响应**，立刻给极简落地选项（如 2 个明确时段或 1 页资料），减少来回拉扯 |
-| **`curious_asking_info`**（追问细节/要资料） | 逐点坦诚答疑、绝不回避限制或画大饼，结尾只留 1 个轻量下一步 |
-| **`delegated_to_colleague`**（转给助理或同事） | 立刻简短致谢原联系人（并说明将其移至抄送/不再打扰），无缝向新对接人补全极简背景 |
-| **`timing_not_now`**（近期排满/档期冲突） | 诚恳表示理解，**不强推替代方案**，礼貌确认是否可在下个季度再轻轻同步一次并写入休眠提醒 |
-| **`polite_decline`**（明确婉拒） | **零纠缠、零反驳**，大方致谢；若关系契合且场合得体，最多附半句极轻的「若未来有合适同行者欢迎顺手引荐，完全不勉强」，体面留桥 |
-| **`silent_no_reply`**（沉默未回） | 未达上限时发送 **Value-Add Bump（新角度/微价值）**；到达最后一轮发送 **体面收尾信（Graceful Close）**；超过上限自动停手归档 |
-| **`hard_opt_out`**（明确要求别联系） | 礼貌简短致歉并确认不再打扰（如仅点击退订则无需再发），**永久锁入 `do_not_contact`** |
-| **`active_or_dormant_tie`**（已合作/沉睡老友） | 事后 48 小时内闭环致谢与成果回馈；长期每 90–180 天发一次**零索取式微问候（Low-Friction Ping）** |
+1. **Layer 1（补齐信息 · 确定性优先）**：先为对象生成 6 格「下一步建议卡」，明确写清上次聊到哪、未完成承诺、对方近况与 `missing_info` 缺口——若有关键未决事实，先请人工拍板再定稿；
+2. **Layer 2（精准起草或教练点评）**：
+   - 若需要 Agent 代写草稿，按 8 类状态严格匹配话术蓝图（如 `curious_asking_info` 配合 SPIN 轻提问、`delegated_to_colleague` 24 小时内致谢并将原联系人移至 Bcc、`polite_decline` 零纠缠留桥、沉默最终轮发体面收尾）；
+   - 若用户已自写草稿，切换至 **Coach Critique 点评模式**，按《The Trusted Advisor》信任公式（可信度 / 可靠性 / 亲近感 / 自我导向）+ 3 项战术检查（新价值、单请求、低回复成本）给出诊断与保留原声改写。
 
-### Step 4：「反催促 + DNC 硬拦截」自动质检并导出审阅包
+### Step 4：「反催促 + DNC 硬拦截 + 单请求」自动质检并导出审阅包
 
-将起草好的回复/跟进草稿写入 `workspace/engage_run/followup_drafts_raw.json`，运行质检脚本：
+将起草或改写好的回复/跟进草稿写入 `workspace/engage_run/followup_drafts_raw.json`，运行质检脚本：
 
 ```bash
 python3 ./scripts/lint_followup_drafts.py \
@@ -75,13 +78,14 @@ python3 ./scripts/lint_followup_drafts.py \
   --strict
 ```
 
-脚本强制执行 **5 项护栏**：
-1. **DNC 永久拦截**：凡在台账中标记为 `do_not_contact` 或已超出渠道跟进上限的对象，直接报 `FAIL` 禁止起草；
-2. **反催促/反愧疚黑名单词扫描**：拦截 `"just checking in"`、`"bumping this"`、`"did you see my last email"`、`"I never heard back"`、「在吗」「您看到我上次消息了吗」「怎么还没回」等低质量催促；
-3. **防复制粘贴重复跟进检测**：对比台账中 `last_sent_excerpt`，若本次跟进文案与上次发出内容高度雷同（相似度 ≥ `0.70`），强制告警「缺少新角度或微价值」；
-4. **渠道字数与占位符检查**：确保跟进简短得体、零残余 `[Name]`/`TBD` 占位符；
-5. **仅出人工审阅包**：输出 `followup_drafts_review.csv`（可选 `.xlsx`）与 `followup_drafts.md`，全部由人工核对后亲手发送。
+脚本强制执行 **6 项护栏**：
+1. **DNC 与渠道上限硬拦截**：发往 `do_not_contact` 或已达上限关闭对象的草稿直接报 `FAIL`；
+2. **反催促/反愧疚黑名单**：拦截 `"just checking in"`、`"bumping this"`、`"did you see my last email"`、`"I never heard back"`、「在吗」「您看到了吗」「怎么还没回」等低质量催促；
+3. **防复制粘贴重复跟进**：对比台账 `last_sent_excerpt`，沉默跟进与上次内容雷同度 ≥ `0.70` 直接报 `FAIL`；
+4. **渠道字数与国内私信站外导流防封**：严防小红书/抖音私信夹带微信号或手机号触发限流；
+5. **单请求 / 低回复成本检测**：若单封跟进包含 ≥ 3 个问号（一次抛太多问题拉高对方回复门槛），自动输出 `WARN` 提醒精简为 1 个核心低摩擦问题；
+6. **残留占位符拦截 + 仅出人工审阅包**：清零 `[Name]`/`TBD`，导出 `followup_drafts_review.csv`（可选 `.xlsx`）与 `followup_drafts.md`，全部由人工核对后亲手发送。
 
-### Step 5：发完回写台账，形成持续复利的关系资产
+### Step 5：发完回写台账，并将归因与转介线索回流 `care-curate`
 
-每轮人工发完或收到新回复后，再跑一次 `update_relationship_ledger.py` 更新台账状态与下次节点，让高信任关系资产跨越单次活动或单一项目持续复利。
+每轮人工发完或收到新回复后，再跑一次 `update_relationship_ledger.py` 更新台账状态、销掉已兑现承诺；同时查看自动产出的 **`curate_feedback_summary.md`**，把高频婉拒原因（`outcome_reason`）与对方随口推荐的 **`referral_leads`** 反馈回 Stage 1 `care-curate` 的 `project_profile.yaml` 与新种子池，实现真正的关系资产复利。
