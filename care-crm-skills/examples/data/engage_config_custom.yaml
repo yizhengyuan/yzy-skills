@@ -1,0 +1,42 @@
+# Custom CARE Engage configuration used by examples/run_smoke_test.py
+project_name: "Synthetic Smoke Test Project"
+timezone: "UTC"
+
+channel_cadence:
+  email_direct:
+    max_followups: 2
+    intervals_days: [3, 5]
+  email_formal:
+    max_followups: 2
+    intervals_days: [5, 8]
+  linkedin:
+    max_followups: 1
+    intervals_days: [4]
+  x_dm:
+    max_followups: 1
+    intervals_days: [4]
+  instagram_dm:
+    max_followups: 1
+    intervals_days: [4]
+  xiaohongshu_dm:
+    max_followups: 1
+    intervals_days: [5]
+  douyin_dm:
+    max_followups: 1
+    intervals_days: [5]
+  wechat:
+    max_followups: 1
+    intervals_days: [4]
+
+relationship_care:
+  post_collab_gratitude_hours: 48
+  timing_not_now_recheck_days: 60
+  dormant_tie_ping_days: 120
+
+policies:
+  draft_only: true
+  max_repeat_similarity_vs_last_touch: 0.68
+  max_questions_per_draft: 2
+  forbidden_nag_phrases:
+    - "gentle nudge"
+    - "just floating this"

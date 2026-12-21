@@ -1,0 +1,21 @@
+{
+  "schema_version": "care-global-dnc/1.0",
+  "updated_at": "2026-11-15",
+  "entries": [
+    {
+      "entity_uid": "",
+      "name": "Claire Vance",
+      "norm_name": "claire vance",
+      "organization": "Vance Advisory",
+      "norm_org": "vance advisory",
+      "emails": [
+        "claire@vance-advisory.example.org"
+      ],
+      "urls": [
+        "https://vance-advisory.example.org/claire"
+      ],
+      "recorded_at": "2026-11-15",
+      "reason": "hard_opt_out"
+    }
+  ]
+}

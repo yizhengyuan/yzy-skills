@@ -17,6 +17,8 @@ work/
 output/
 outputs/
 data/
+!examples/data/
+!examples/data/**
 *.env
 .env*
 *.log
